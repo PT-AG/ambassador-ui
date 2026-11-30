@@ -129,7 +129,7 @@ export class List {
                     IsApprovedKasie: true,
                     IsApprovedKabag: true,
                     IsApprovedVerification: false,
-                    Position: 2
+                    "Position==2": true
                 };
                 break;
             case "budget1":
