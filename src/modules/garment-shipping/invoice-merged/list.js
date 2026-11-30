@@ -40,7 +40,7 @@ export class List {
       },
     },
   ];
-  
+
   activate(params) {
     let username = null;
     if (this.authService.authenticated) {
