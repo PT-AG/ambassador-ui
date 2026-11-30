@@ -32,8 +32,8 @@ export class View {
             // menyembunyikan tombol dengan menghilangkan callback-nya, bukan hanya teksnya
             this.editCallback = null;
             this.deleteCallback = null;
-            this.revisiUnit = null;
-            this.revisiMD = null;
+            // this.revisiUnit = null;
+            // this.revisiMD = null;
         }
 
         var idx = 0;

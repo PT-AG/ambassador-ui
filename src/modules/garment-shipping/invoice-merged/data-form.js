@@ -140,6 +140,10 @@ export class DataForm {
             this.data.coDate = moment(this.data.coDate).format("DD-MMM-YYYY") == "01-Jan-0001" ? null : this.data.coDate;
             this.data.pebDate = moment(this.data.pebDate).format("DD-MMM-YYYY") == "01-Jan-0001" ? null : this.data.pebDate;
             this.data.cotpDate = moment(this.data.cotpDate).format("DD-MMM-YYYY") == "01-Jan-0001" ? null : this.data.cotpDate;
+
+            if (this.isUpdated) {
+                this.updatePackingList(this.data);
+            }
         } else {
             this.coreService.getShippingStaff(this.username)
                 .then(result => {
@@ -258,7 +262,7 @@ export class DataForm {
         this.data.itemsByPackingInvoice = [];
         this.data.invoiceType = this.invoiceType;
 
-        this.loadPackingList();
+        this.loadPackingList(this.data);
     };
     
     async sectionChanged(newValue, oldValue) {
@@ -284,6 +288,7 @@ export class DataForm {
 
             if (newValue != this.data.section) {
                 this.data.section = null;
+                this.data.userAuthorizedName = null;
                 this.section = null;
 
                 if (this.data.items && this.data.items.length > 0) {
@@ -300,10 +305,11 @@ export class DataForm {
                     code: code
                 };
 
+                this.data.userAuthorizedName = (this.data.section || {}).name;
                 this.section = this.data.section;
             }
 
-            this.loadPackingList();
+            this.loadPackingList(this.data);
         }
     };
 
@@ -356,7 +362,7 @@ export class DataForm {
                 }
             }
 
-            this.loadPackingList();
+            this.loadPackingList(this.data);
         }
     };
 
@@ -403,7 +409,9 @@ export class DataForm {
         this.data.issuedBy = null;
     };
 
-    async loadPackingList() {
+    async loadPackingList(data) {
+        // var dataTemp = data.itemsByPackingInvoice || [];
+        //if (this.data.id && !this.isUpdated) return;
         if (this.data.id) return;
 
         if (this.data.invoiceType != null && (this.data.buyerAgent.id || this.data.buyerAgent.Id) && (this.data.section.id || this.data.section.Id)) {
@@ -412,8 +420,9 @@ export class DataForm {
                 'status=="CREATED" || status=="APPROVED_SHIPPING"': true,
                 BuyerAgentId: this.data.buyerAgent.id || this.data.buyerAgent.Id,
                 SectionId: this.data.section.id || this.data.section.Id,
-                'packingListNo != null': true,
-                InvoiceType: this.data.invoiceType
+                'PackingListNo != null': true,
+                InvoiceType: this.data.invoiceType,
+                'IsUsed == false': true
             };
 
             this.data.amountCA = 0;
@@ -485,18 +494,24 @@ export class DataForm {
                             itemDetails.push(details);
                         }
 
+                        //var isExist = dataTemp.find(x => x.packingListId == d.id);
                         var newItems = {
                             isSave: false,
+                            //isSave: isExist != null,
                             isSelected: false,
                             packingInvoiceNo: packingInvoiceNo,
                             packingListType: d.packingListType,
                             invoiceType: d.invoiceType,
                             date: d.date,
                             packingListId: d.id,
+                            //status: isExist != null ? d.status : "NOT_FOUND",
                             details: d.items.length <= 0 ? [] : itemDetails
                         }
 
                         itemsByPackingInvoice.push(newItems);
+                        // if ((isExist && (newItems.status == 'APPROVED_SHIPPING' || newItems.status == 'CREATED')) || !this.isUpdated) {
+                        //    itemsByPackingInvoice.push(newItems);
+                        // }
                     }
                 }
 
@@ -510,6 +525,93 @@ export class DataForm {
                 alert("Tidak ada Packing List yang dapat dipilih untuk Buyer/Seksi/Staff Shipping tersebut.");
             }
         }
+    };
+
+    async updatePackingList(data) {
+        const dataTemp = data.itemsByPackingInvoice;
+        var TotalAmount = 0;
+        var consignee = "";
+        var consignees = [];
+        var itemsByPackingInvoiceUpdate = [];
+
+        for (var items of dataTemp) {
+            var pl = await this.service.getPackingListById(items.packingListId);
+            
+            if (pl && (pl || {}).items.length > 0) { 
+                var itemDetails = [];
+
+                for (var e of pl.items) {
+                    var details = {
+                        buyerCode: this.data.buyerAgent.code,
+                        section: this.data.section.code,
+
+                        packingListId: pl.id,
+                        packingListItemId: e.id,
+                        packingInvoiceNo: pl.packingListNo,
+                        roNo: e.roNo,
+                        scNo: e.scNo,
+                        price: (pl.invoiceType === 'DS' || pl.invoiceType === 'SM') ? e.price : e.priceFOB,
+                        priceRO: e.priceRO,
+                        quantity: e.quantity,
+                        cmtPrice: e.priceCMT,
+                        comodity: {
+                            id: e.comodity.id,
+                            code: e.comodity.code,
+                            name: e.comodity.name
+                        },
+                        buyerBrand: {
+                            id: e.buyerBrand.id,
+                            code: e.buyerBrand.code,
+                            name: e.buyerBrand.name
+                        },
+                        uom: {
+                            id: e.uom.id,
+                            unit: e.uom.unit
+                        },
+                        unit: {
+                            id: e.unit.id,
+                            code: e.unit.code,
+                            name: e.unit.name
+                        },
+                        amount: e.amount,
+                        currencyCode: e.valas,
+                        comodityDesc: e.orderNo,
+                        desc2: e.article,
+                        desc3: pl.colorJoin
+                    };
+
+                    consignee += e.buyerBrand.name;
+                    if (consignees.length > 0) {
+                        var dup = consignees.find(a => a == e.buyerBrand.name);
+                        if (!dup) {
+                            consignees.push(e.buyerBrand.name);
+                        }
+                    } else {
+                        consignees.push(e.buyerBrand.name);
+                    }
+
+                    TotalAmount += e.amount;
+                    itemDetails.push(details);
+                }
+
+                var newItems = {
+                    isSave: true,
+                    isSelected: false,
+                    packingInvoiceNo: pl.packingListNo,
+                    packingListType: pl.packingListType,
+                    invoiceType: pl.invoiceType,
+                    date: pl.date,
+                    packingListId: pl.id,
+                    status: pl.status || "NOT_FOUND",
+                    details: pl.items.length <= 0 ? [] : itemDetails
+                }
+
+                itemsByPackingInvoiceUpdate.push(newItems);
+                this.data.totalAmount = TotalAmount;
+            }
+        }
+
+        this.data.itemsByPackingInvoice = itemsByPackingInvoiceUpdate;
     };
 
     packinglistColumnsPartial = {

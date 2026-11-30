@@ -16,19 +16,20 @@ export class View {
   partial = false;
 
   async activate(params) {
-      const decoded = Base64Helper.decode(params.id);
-      var id = decoded;
+    const decoded = Base64Helper.decode(params.id);
+    var id = decoded;
 
-      this.data = await this.service.getById(id);
+    this.data = await this.service.getById(id);
     this.hasEdit = true;
-    this.hasUpdated = !this.data.isPartial;
     this.partial = this.data.isPartial;
     this.hasCancel = true;
 
     if (this.data.isUsed == true) {
       this.hasDelete = false;
+      this.hasUpdated = false;
     } else {
       this.hasDelete = true;
+      this.hasUpdated = true;
     }
 
     if (this.data.isPartial) {
@@ -43,7 +44,6 @@ export class View {
   edit(event) {
     const encoded = Base64Helper.encode(this.data.id);
     this.router.navigateToRoute("edit", { id: encoded });
-   
   }
 
   delete(event) {
@@ -59,7 +59,7 @@ export class View {
   }
 
   update(event) {
-      const encoded = Base64Helper.encode(this.data.id);
-      this.router.navigateToRoute('update', { id: encoded });
+    const encoded = Base64Helper.encode(this.data.id);
+    this.router.navigateToRoute('update', { id: encoded });
   }
 }

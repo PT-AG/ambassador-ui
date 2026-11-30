@@ -1,5 +1,5 @@
 <template>
-    <tr>
+    <tr class.bind="data.status === 'APPROVED_SHIPPING' ? 'success' : 'danger'">
         <td>
             <au-checkbox
                 value.bind="data.isSave"
@@ -30,7 +30,7 @@
                 columns.bind="itemsColumns" 
                 options.bind="options"
                 read-only.bind="options.readOnly"
-                item-template="modules/garment-shipping/invoice/template/garment-shipping-partial-invoice-detail">
+                item-template="modules/garment-shipping/invoice-merged/template/garment-shipping-partial-invoice-detail">
             </au-collection>
         </td>
     </tr>
