@@ -30,9 +30,11 @@ export class Collection {
   @bindable copy;
 
   itemsChanged() {
+    this._subscribeItems();
     this.buildContext();
   }
   errorsChanged() {
+    this._subscribeErrors();
     this.buildContext();
   }
   optionsChanged() {
@@ -88,20 +90,51 @@ export class Collection {
   }
 
   bind() {
-    this.items = this.items || [];
-    this.errors = this.errors || [];
+    this.items = Array.isArray(this.items) ? this.items : [];
+    this.errors = Array.isArray(this.errors) ? this.errors : [];
     this.data = this.data || [];
     this.columns = this.columns || [];
     this.buildContext();
 
-    let itemSubscription = this.bindingEngine.collectionObserver(this.items)
-      .subscribe(splices => {
-        this.buildContext();
-      });
-    let errorSubscription = this.bindingEngine.collectionObserver(this.errors)
-      .subscribe(splices => {
-        this.buildContext();
-      });
+    this._subscribeItems();
+    this._subscribeErrors();
+  }
+
+  unbind() {
+    if (this._itemSubscription) {
+      this._itemSubscription.dispose();
+      this._itemSubscription = null;
+    }
+    if (this._errorSubscription) {
+      this._errorSubscription.dispose();
+      this._errorSubscription = null;
+    }
+  }
+
+  _subscribeItems() {
+    if (this._itemSubscription) {
+      this._itemSubscription.dispose();
+      this._itemSubscription = null;
+    }
+    if (Array.isArray(this.items)) {
+      this._itemSubscription = this.bindingEngine.collectionObserver(this.items)
+        .subscribe(() => {
+          this.buildContext();
+        });
+    }
+  }
+
+  _subscribeErrors() {
+    if (this._errorSubscription) {
+      this._errorSubscription.dispose();
+      this._errorSubscription = null;
+    }
+    if (Array.isArray(this.errors)) {
+      this._errorSubscription = this.bindingEngine.collectionObserver(this.errors)
+        .subscribe(() => {
+          this.buildContext();
+        });
+    }
   }
 
   buildContext() {
@@ -110,8 +143,10 @@ export class Collection {
     this.context.options = this.options;
     this.context.items = this.context.items || [];
 
-    var mapped = (this.items || []).map((item, index) => {
-      var error = this.errors ? this.errors[index] : null;
+    var safeItems = Array.isArray(this.items) ? this.items : [];
+    var safeErrors = Array.isArray(this.errors) ? this.errors : [];
+    var mapped = safeItems.map((item, index) => {
+      var error = safeErrors[index] || null;
       return {
         data: item,
         error: error,
@@ -126,8 +161,17 @@ export class Collection {
   }
 
   onadd(event) {
-    if (this.add && typeof this.add === "function")
+    if (event && typeof event.preventDefault === "function") {
+      event.preventDefault();
+    }
+    if (!Array.isArray(this.items)) {
+      this.items = [];
+      this._subscribeItems();
+    }
+    if (this.add && typeof this.add === "function") {
       this.add(event);
+      this.buildContext();
+    }
   }
 
   onremove(item) {

@@ -18,7 +18,7 @@
                 <input type="checkbox" change.delegate="checkAllCallBack($event)" />
               </label>
             </th>
-            <th if.bind="!readOnly && buttons.add"><button click.delegate="onadd($event)"
+            <th if.bind="!readOnly && buttons.add"><button type="button" click.delegate="onadd($event)"
                 class="btn btn-success pull-right">+</button></th>
           </tr>
         </thead>
@@ -51,8 +51,8 @@
                   read-only.bind="item.options.readOnly" options.bind="defaultOptions"></au-textbox>
               </td>
               <td if.bind="!readOnly && (buttons.remove || buttons.copy)">
-                <button if.bind="buttons.remove" click.delegate="onremove(data[$index].data)">Remove</button>
-                <button if.bind="buttons.copy" click.delegate="oncopy(data[$index].data)">Copy</button>
+                <button type="button" if.bind="buttons.remove" click.delegate="onremove(data[$index].data)">Remove</button>
+                <button type="button" if.bind="buttons.copy" click.delegate="oncopy(data[$index].data)">Copy</button>
               </td>
             </template>
           </template>

@@ -36,7 +36,7 @@
                 options.bind="controlOptions">
             </au-textbox>
         </td>
-        <td class="col-sm-2" if.bind="!options.readOnly"><button class="btn btn-danger pull-right" click.delegate="onremove(data, $event)">-</button></td>
+        <td class="col-sm-2" if.bind="!options.readOnly"><button type="button" class="btn btn-danger pull-right" click.delegate="onremove(data, $event)">-</button></td>
     </tr>
     <tr if.bind="options.readOnly && (data.isShowing || collectionOptions.isShowingAll)">
         <td colspan="4" style="padding: 10px 15px 15px 25px; background-color: #f4f7f9; border-top: none; border-left: 3px solid #3b82b6;">

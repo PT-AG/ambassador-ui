@@ -52,8 +52,9 @@ export class DataForm {
 
     bind(context) {
         this.context = context;
-        this.data = this.context.data;
-        this.error = this.context.error;
+        this.data = this.context.data || {};
+        this.error = this.context.error || {};
+        this.data.Items = Array.isArray(this.data.Items) ? this.data.Items : [];
         this.data.IncomeTaxBy=this.data.IncomeTaxBy||"";
         this.previewWidth = 60;
         this.previewHeight = 600;
@@ -70,7 +71,8 @@ export class DataForm {
         if (selectedPayment) {
             this.data.PaymentMethod = selectedPayment;
         }
-        this.data.Items.splice(0);
+        if (Array.isArray(this.data.Items))
+            this.data.Items.splice(0);
     }
 
     @computedFrom("data.Id")
@@ -95,10 +97,10 @@ export class DataForm {
 
     selectedCategoryChanged(newValue) {
         this.data.Category = {};
-        if(this.data.Items)
+        if (Array.isArray(this.data.Items))
             this.data.Items.splice(0);
         var _selectedCategory = newValue;
-        if (_selectedCategory.Id || _selectedCategory._id) {
+        if (_selectedCategory && (_selectedCategory.Id || _selectedCategory._id)) {
             this.data.Category = _selectedCategory;
             this.data.categoryId = _selectedCategory.Id || _selectedCategory._id;
             this.data.Category.Name = _selectedCategory.name;
@@ -107,30 +109,28 @@ export class DataForm {
         }
         else{
             this.data.Category = {};
-            this.data.Items.splice(0);
         }
     }
 
     selectedSupplierChanged(newValue) {
         this.data.Supplier = {};
-        if(this.data.Items)
+        if (Array.isArray(this.data.Items))
             this.data.Items.splice(0);
         var _selectedSupplier = newValue;
-        if (_selectedSupplier.Id || _selectedSupplier._id) {
+        if (_selectedSupplier && (_selectedSupplier.Id || _selectedSupplier._id)) {
             this.data.Supplier = _selectedSupplier;
             this.data.supplierId = _selectedSupplier.Id || _selectedSupplier._id;
         } 
         else{
             this.data.Supplier = {};
-            this.data.Items.splice(0);
         }
     }
 
     selectedCurrencyChanged(newValue){
         this.data.Currency = {};
-        if(this.data.Items)
+        if (Array.isArray(this.data.Items))
             this.data.Items.splice(0);
-        if(newValue.Id){
+        if (newValue && (newValue.Id || newValue._id)){
             this.data.Currency=newValue;
             this.data.Currency._id=newValue.Id;
             this.data.Currency.code=newValue.Code;
@@ -138,7 +138,6 @@ export class DataForm {
         } 
         else{
             this.data.Currency = {};
-            this.data.Items.splice(0);
         }
     }
 
@@ -151,7 +150,8 @@ export class DataForm {
                 this.data.Amount=this.data.DPP + this.data.VatValue + this.data.PaymentCorrection;
             }
         }
-        this.data.Items.splice(0);
+        if (Array.isArray(this.data.Items))
+            this.data.Items.splice(0);
     }
 
     get supplierLoader() {
@@ -164,6 +164,9 @@ export class DataForm {
 
     get addItems() {
         return (event) => {
+            if (!Array.isArray(this.data.Items)) {
+                this.data.Items = [];
+            }
             this.data.Items.push({ })
         };
     }
