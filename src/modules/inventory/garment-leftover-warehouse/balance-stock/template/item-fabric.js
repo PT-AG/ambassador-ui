@@ -2,14 +2,15 @@ import { inject, bindable, containerless, computedFrom, BindingEngine } from 'au
 import { Service, CoreService,PurchasingService } from '../service';
 
 const UnitLoader = require('../../../../../loader/garment-units-loader');
-const POLoader = require('../../../../../loader/garment-external-purchase-orders-item-by-po-serial-number-loader');
+//const POLoader = require('../../../../../loader/garment-external-purchase-orders-item-by-po-serial-number-loader');
+const GarmentProductLoader = require('../../../../../loader/garment-product-loader');
 
-
-@inject(Service, CoreService,PurchasingService)
+// @inject(Service, CoreService, PurchasingService)
+@inject(Service, CoreService)
 export class ItemFabric {
-
     @bindable selectedUnit;
-    @bindable selectedPONo;
+    @bindable selectedProduct;
+    // @bindable selectedPONo;
 
     constructor(service, coreService,purchasingService) {
         this.service = service;
@@ -33,17 +34,26 @@ export class ItemFabric {
 
         if (this.data) {
             this.selectedUnit = this.data.Unit;
-            this.selectedPONo = this.data.PONo;
+            this.selectedProduct = this.data.Product
+            //this.selectedPONo = this.data.PONo;
         }
+    }
+
+    filter = {
+        'Name == "FABRIC"': true
     }
 
     get unitLoader() {
         return UnitLoader;
     }
 
-    get poLoader() {
-        return POLoader;
+    get productLoader() {
+        return GarmentProductLoader;
     }
+
+    // get poLoader() {
+    //     return POLoader;
+    // }
 
     selectedUnitChanged(newValue) {
         this.data.Unit = null;
@@ -56,33 +66,60 @@ export class ItemFabric {
         }
     }
 
-    async selectedPONoChanged(newValue, oldValue) {
-        this.data.PONo = null;
+    // async selectedPONoChanged(newValue, oldValue) {
+    //     this.data.PONo = null;
+    //     this.data.Product = null;
+    //     this.data.Construction = null;
+    //     this.data.Composition = null;
+    //     this.data.Yarn = null;
+    //     this.data.Width = null;
+
+    //     if (newValue) {
+    //         this.data.PONo = newValue.PO_SerialNumber;
+    //         this.data.Product = {
+    //             Id: newValue.ProductId,
+    //             Code: newValue.ProductCode,
+    //             Name: newValue.ProductName
+    //         }
+    //         let garmentProductsResult = await this.coreService.getGarmentProducts({ size: 1, filter: JSON.stringify({ Id: this.data.Product.Id }) });
+    //         this.data.Construction = garmentProductsResult.data[0].Const;
+    //         this.data.Composition = garmentProductsResult.data[0].Composition;
+    //         this.data.Yarn = garmentProductsResult.data[0].Yarn;
+    //         this.data.Width = garmentProductsResult.data[0].Width;
+
+    //         let uenItem= await this.purchasingService.getBasicPrice(this.data.PONo);
+    //         this.data.BasicPrice= uenItem.BasicPrice || 0;
+    //     }
+    // }
+
+    // poView = (po) => {
+    //     return `${po.PO_SerialNumber} - ${po.ProductCode}`;
+    // }
+
+    async selectedProductChanged(newValue, oldValue) {
         this.data.Product = null;
         this.data.Construction = null;
         this.data.Composition = null;
-        this.data.Yarn = null;
-        this.data.Width = null;
 
         if (newValue) {
-            this.data.PONo = newValue.PO_SerialNumber;
             this.data.Product = {
-                Id: newValue.ProductId,
-                Code: newValue.ProductCode,
-                Name: newValue.ProductName
+                Id: newValue.Id || newValue.id || newValue._id,
+                Code: newValue.Code || newValue.code,
+                Name: newValue.Name || newValue.name
             }
+
             let garmentProductsResult = await this.coreService.getGarmentProducts({ size: 1, filter: JSON.stringify({ Id: this.data.Product.Id }) });
             this.data.Construction = garmentProductsResult.data[0].Const;
             this.data.Composition = garmentProductsResult.data[0].Composition;
             this.data.Yarn = garmentProductsResult.data[0].Yarn;
             this.data.Width = garmentProductsResult.data[0].Width;
+            this.data.ProductRemark = garmentProductsResult.data[0].Description;
 
-            let uenItem= await this.purchasingService.getBasicPrice(this.data.PONo);
-            this.data.BasicPrice= uenItem.BasicPrice || 0;
+            this.data.BasicPrice = 0;
         }
     }
 
-    poView = (po) => {
-        return `${po.PO_SerialNumber} - ${po.ProductCode}`;
+    productView = (product) => {
+        return `${product.Code}`;
     }
 }

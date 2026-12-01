@@ -3,7 +3,6 @@
     <div class="row">
         <div class="col-md-12">
             <au-input-form title.bind="title" with.bind="context" options.bind="formOptions">
-
                 <au-datepicker label="Tgl Balance Stock" value.bind="data.BalanceStockDate"
                     error.bind="error.BalanceStockDate" read-only.bind="true" options.bind="controlOptions">
                 </au-datepicker>
@@ -33,9 +32,7 @@
                     if.bind="data.TypeOfGoods=='BARANG JADI'"
                     item-template="modules/inventory/garment-leftover-warehouse/balance-stock/template/item-finished-good">
                 </au-collection>
-
             </au-input-form>
         </div>
     </div>
-
 </template>

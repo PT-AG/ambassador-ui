@@ -1,22 +1,24 @@
 import { inject, bindable, containerless, computedFrom, BindingEngine } from 'aurelia-framework'
-import { Service, CoreService,PurchasingService } from '../service';
+import { Service, CoreService, PurchasingService } from '../service';
 
 const UnitLoader = require('../../../../../loader/garment-units-loader');
-const POLoader = require('../../../../../loader/garment-external-purchase-orders-item-by-po-serial-number-loader');
+//const POLoader = require('../../../../../loader/garment-external-purchase-orders-item-by-po-serial-number-loader');
 const UomLoader = require('../../../../../loader/uom-loader');
+const GarmentProductLoader = require('../../../../../loader/garment-product-loader');
 
 
-@inject(Service, CoreService,PurchasingService)
+//@inject(Service, CoreService, PurchasingService)
+@inject(Service, CoreService)
 export class ItemAcc {
-
     @bindable selectedUnit;
-    @bindable selectedPONo;
+    //@bindable selectedPONo;
     @bindable selectedUom;
+    @bindable selectedProduct;
 
-    constructor(service, coreService,purchasingService) {
+    constructor(service, coreService, purchasingService) {
         this.service = service;
         this.coreService = coreService;
-        this.purchasingService=purchasingService;
+        this.purchasingService = purchasingService;
     }
 
     async activate(context) {
@@ -24,31 +26,42 @@ export class ItemAcc {
         this.data = context.data;
         this.error = context.error;
         this.options = context.options;
-        if(this.data) {
+
+        if (this.data) {
             this.selectedUnit = this.data.Unit;
-            this.selectedPONo = this.data.PONo;
+            //this.selectedPONo = this.data.PONo;
+            this.selectedProduct = this.data.Product
             this.selectedUom = this.data.Uom;
         }
     }
-    filter={
-        'PO_SerialNumber': "PA"
-    };
+
+    // filter = {
+    //     'PO_SerialNumber': "PA"
+    // };
+
+    filter = {
+        'Name != "FABRIC"': true
+    }
 
     get unitLoader() {
         return UnitLoader;
     }
 
-    get poLoader() {
-        return POLoader;
-    }
+    // get poLoader() {
+    //     return POLoader;
+    // }
 
     get uomLoader() {
         return UomLoader;
     }
 
+    get productLoader() {
+        return GarmentProductLoader;
+    }
+
     selectedUnitChanged(newValue) {
         this.data.Unit = null;
-        if(newValue) {
+        if (newValue) {
             this.data.Unit = {
                 Id: newValue.Id,
                 Code: newValue.Code,
@@ -57,32 +70,59 @@ export class ItemAcc {
         }
     }
 
-    async selectedPONoChanged(newValue, oldValue) {
-        this.data.PONo = null;
+    // async selectedPONoChanged(newValue, oldValue) {
+    //     this.data.PONo = null;
+    //     this.data.Product = null;
+    //     this.data.Construction = null;
+    //     this.data.Composition = null;
+
+    //     if (newValue) {
+    //         this.data.PONo = newValue.PO_SerialNumber;
+    //         this.data.Product = {
+    //             Id: newValue.ProductId,
+    //             Code: newValue.ProductCode,
+    //             Name: newValue.ProductName
+    //         }
+    //         this.selectedProduct = this.data.Product;
+
+    //         this.data.ProductRemark = newValue.Remark;
+    //         let garmentProductsResult = await this.coreService.getGarmentProducts({ size: 1, filter: JSON.stringify({ Id: this.data.Product.Id }) });
+    //         this.data.Construction = garmentProductsResult.data[0].Const;
+    //         this.data.Composition = garmentProductsResult.data[0].Composition;
+
+    //         let uenItem = await this.purchasingService.getBasicPrice(this.data.PONo);
+    //         this.data.BasicPrice = uenItem.BasicPrice || 0;
+    //     }
+    // }
+
+    async selectedProductChanged(newValue, oldValue) {
         this.data.Product = null;
         this.data.Construction = null;
         this.data.Composition = null;
-        
+
         if (newValue) {
-            this.data.PONo = newValue.PO_SerialNumber;
             this.data.Product = {
-                Id: newValue.ProductId,
-                Code: newValue.ProductCode,
-                Name: newValue.ProductName
+                Id: newValue.Id || newValue.id || newValue._id,
+                Code: newValue.Code || newValue.code,
+                Name: newValue.Name || newValue.name
             }
-            this.data.ProductRemark = newValue.Remark;
+
             let garmentProductsResult = await this.coreService.getGarmentProducts({ size: 1, filter: JSON.stringify({ Id: this.data.Product.Id }) });
             this.data.Construction = garmentProductsResult.data[0].Const;
-            this.data.Composition= garmentProductsResult.data[0].Composition;
+            this.data.Composition = garmentProductsResult.data[0].Composition;
+            this.data.ProductRemark = garmentProductsResult.data[0].Description;
 
-            let uenItem= await this.purchasingService.getBasicPrice(this.data.PONo);
-            this.data.BasicPrice= uenItem.BasicPrice || 0;
+            this.data.BasicPrice = 0;
         }
     }
 
-    poView = (po) => {
-        return `${po.PO_SerialNumber} - ${po.ProductCode}`;
+    productView = (product) => {
+        return `${product.Code}`;
     }
+
+    // poView = (po) => {
+    //     return `${po.PO_SerialNumber} - ${po.ProductCode}`;
+    // }
 
     selectedUomChanged(newValue, oldValue) {
         this.data.Uom = null;
