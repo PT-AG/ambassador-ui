@@ -16,8 +16,8 @@
                 </au-autocomplete>
             </div>
             <div class="col-sm-1">
-                <button class="btn btn-danger pull-left" click.delegate="onremove(data, $event)" if.bind="!options.readOnly">-</button>            
-                <button class="btn btn-info pull-right" if.bind= "data.items" click.delegate="toggle()">i</button>
+                <button type="button" class="btn btn-danger pull-left" click.delegate="onremove(data, $event)" if.bind="!options.readOnly">-</button>            
+                <button type="button" class="btn btn-info pull-right" if.bind= "data.items" click.delegate="toggle()">i</button>
             </div>
         </td>
     </tr>

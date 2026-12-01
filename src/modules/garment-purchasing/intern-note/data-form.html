@@ -60,7 +60,7 @@
       <div class="col-md-6">
         <h4>File Dokumen</h4>
         <au-textbox
-            show.bind="error.DocumentsFile"
+            show.bind="error.DocumentsFile && error.DocumentsFile.trim"
             error.bind="error.DocumentsFile"
             read-only="true">
         </au-textbox>
@@ -68,7 +68,7 @@
           <thead>
             <th class="col-md-11">File</th>
             <th if.bind="!readOnly" class="col-md-1">
-              <button click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
+              <button type="button" click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
             </th>
           </thead>
           <tbody>
@@ -79,7 +79,7 @@
             </tr>
             <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
               <td if.bind="readOnly">
-                <button class="btn btn-primary justify-content-center"
+                <button type="button" class="btn btn-primary justify-content-center"
                   click.delegate="downloadDocument($index)">${doc}</button>
                   <button type="button" class="btn btn-info ml-2"
                 click.delegate="previewDocument($index)">Preview</button>
@@ -88,7 +88,7 @@
                 <input if.bind="!documentsPathTemp[$index]" type="file" id="documentInput${$index}"
                   value.bind="documentUpload" change.delegate="documentInputChanged($index)"
                   accept=".pdf, .xls, .xlsx, .doc, .docx">
-                <button if.bind="documentsPathTemp[$index]" class="btn btn-primary justify-content-center"
+                <button type="button" if.bind="documentsPathTemp[$index]" class="btn btn-primary justify-content-center"
                   click.delegate="downloadDocument($index)">${doc}</button>
                 <button type="button" class="btn btn-info ml-2"
                   if.bind="canPreviewDocument($index, documentVersion)"
@@ -96,7 +96,7 @@
                 <span class="text-danger" if.bind="error.DocumentsFile[$index]">${error.DocumentsFile[$index]}</span>
               </td>
               <td if.bind="!readOnly">
-                <button class="btn btn-danger pull-right" click.delegate="onRemoveDocument($index)">-</button>
+                <button type="button" class="btn btn-danger pull-right" click.delegate="onRemoveDocument($index)">-</button>
                 
               </td>
             </tr>

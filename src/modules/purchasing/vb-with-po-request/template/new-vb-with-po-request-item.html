@@ -26,10 +26,10 @@
     </td>
     <td>
       <div class="col-sm-13">
-        <button class="btn btn-info pull-left"
+        <button type="button" class="btn btn-info pull-left"
                 if.bind="data.PurchaseOrderExternal && data.PurchaseOrderExternal.items"
                 click.delegate="toggle()">i</button>
-        <button class="btn btn-danger pull-right"
+        <button type="button" class="btn btn-danger pull-right"
                 click.delegate="onremove(data, $event)"
                 if.bind="!options.readOnly">-</button>
       </div>

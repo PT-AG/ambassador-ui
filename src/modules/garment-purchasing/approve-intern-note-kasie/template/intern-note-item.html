@@ -15,11 +15,11 @@
 				</au-numeric>
 			</div>
 			<div class="col-sm-1  pull-right">
-				<button class="btn btn-info pull-right" if.bind="data.details" click.delegate="toggle()">i</button>
+				<button type="button" class="btn btn-info pull-right" if.bind="data.details" click.delegate="toggle()">i</button>
 			</div>
 		</td>
 		<td if.bind="!readOnly">
-			<button class="btn btn-danger pull-right" click.delegate="onremove(data)">-</button>
+			<button type="button" class="btn btn-danger pull-right" click.delegate="onremove(data)">-</button>
 		</td>
 	</tr>
 	<tr show.bind="isShowing">

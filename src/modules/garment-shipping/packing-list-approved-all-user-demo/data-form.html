@@ -146,7 +146,7 @@
                             </tr>
                             <tr if.bind="data.documentsFileName" repeat.for="doc of data.documentsFileName">
                                 <td>
-                                    <button class="btn btn-primary justify-content-center"
+                                    <button type="button" class="btn btn-primary justify-content-center"
                                         click.delegate="downloadDocument($index)">${doc}</button>
                                 </td>
                             </tr>
