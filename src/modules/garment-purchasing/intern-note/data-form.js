@@ -62,7 +62,7 @@ export class DataForm {
         }
         this.data.DocumentsFile = this.data.DocumentsFile || [];
         this.data.DocumentsFileName = this.data.DocumentsFileName || [];
-        this.documentsPathTemp = [].concat(this.data.DocumentsPath);
+        this.documentsPathTemp = [].concat(this.data.DocumentsPath || []);
         if (this.data && this.data.ApprovedStaffBy) {
             this.ApprovedStaffBy = {
                 Name: this.data.ApprovedStaffBy
@@ -175,23 +175,33 @@ export class DataForm {
     
 // Document handling
     onAddDocument() {
+        this.data.DocumentsFile = Array.isArray(this.data.DocumentsFile) ? this.data.DocumentsFile : [];
+        this.data.DocumentsFileName = Array.isArray(this.data.DocumentsFileName) ? this.data.DocumentsFileName : [];
+        this.documentsPathTemp = Array.isArray(this.documentsPathTemp) ? this.documentsPathTemp : [];
+
         this.data.DocumentsFile.push("");
         this.data.DocumentsFileName.push("");
         this.documentsPathTemp.push("");
-        
-        if (!this.error.DocumentsFile) {
+
+        if (!this.error) {
+            this.error = {};
+        }
+        if (!Array.isArray(this.error.DocumentsFile)) {
             this.error.DocumentsFile = [];
         }
         this.error.DocumentsFile.push("");
     }
 
     onRemoveDocument(index) {
+        this.data.DocumentsFile = Array.isArray(this.data.DocumentsFile) ? this.data.DocumentsFile : [];
+        this.data.DocumentsFileName = Array.isArray(this.data.DocumentsFileName) ? this.data.DocumentsFileName : [];
+        this.documentsPathTemp = Array.isArray(this.documentsPathTemp) ? this.documentsPathTemp : [];
+
         this.data.DocumentsFile.splice(index, 1);
         this.data.DocumentsFileName.splice(index, 1);
         this.documentsPathTemp.splice(index, 1);
-        
-        
-        if (this.error.DocumentsFile && this.error.DocumentsFile.length > index) {
+
+        if (this.error && Array.isArray(this.error.DocumentsFile) && this.error.DocumentsFile.length > index) {
             this.error.DocumentsFile.splice(index, 1);
         }
         this.documentVersion++;
@@ -237,9 +247,15 @@ export class DataForm {
                 this.data.DocumentsFileName[index] = fileName;
                 this.documentVersion++;
 
-                if (this.error.DocumentsFile && this.error.DocumentsFile[index]) {
-                    this.error.DocumentsFile[index] = "";
-                }
+                if (this.error && this.error.DocumentsFile) {
+                        if (Array.isArray(this.error.DocumentsFile)) {
+                            if (this.error.DocumentsFile[index]) {
+                                this.error.DocumentsFile[index] = "";
+                            }
+                        } else {
+                            this.error.DocumentsFile = [];
+                        }
+                    }
 
                 if (this.isPreviewSupported(fileName)) {
                     this.previewDocument(index);
@@ -251,28 +267,27 @@ export class DataForm {
 
     validateDocuments() {
         let isValid = true;
-        
-        
-        if (!this.error.DocumentsFile) {
+
+        if (!this.error) {
+            this.error = {};
+        }
+        if (!Array.isArray(this.error.DocumentsFile)) {
             this.error.DocumentsFile = [];
         }
-        
+
         if (this.data.DocumentsFileName && this.data.DocumentsFileName.length > 0) {
             for (let i = 0; i < this.data.DocumentsFileName.length; i++) {
-            
                 if (!this.data.DocumentsFile[i] || this.data.DocumentsFile[i] === "") {
-            
                     if (!this.documentsPathTemp[i] || this.documentsPathTemp[i] === "") {
                         this.error.DocumentsFile[i] = "File harus di-upload";
                         isValid = false;
                     }
                 } else {
-                    
                     this.error.DocumentsFile[i] = "";
                 }
             }
         }
-        
+
         return isValid;
     }
 

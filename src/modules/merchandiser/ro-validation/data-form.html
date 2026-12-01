@@ -139,7 +139,7 @@
               </tr>
               <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
                 <td if.bind="readOnly">
-                  <button class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
+                  <button type="button" class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
                 </td>
               </tr>
             </tbody>

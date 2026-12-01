@@ -114,7 +114,7 @@
                         <thead>
                             <th class="col-md-11">File</th>
                             <th if.bind="!readOnly" class="col-md-1">
-                                <button click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
+                                <button type="button" click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
                             </th>
                         </thead>
                         <tbody>
@@ -126,7 +126,7 @@
 
                             <tr if.bind="data.documentsFileName" repeat.for="doc of data.documentsFileName">
                                 <td if.bind="readOnly">
-                                    <button class="btn btn-primary justify-content-center"
+                                    <button type="button" class="btn btn-primary justify-content-center"
                                         click.delegate="downloadDocument($index)">${doc}
                                     </button>
                                 </td>
@@ -142,7 +142,7 @@
                                         <span>${doc ? doc : 'No File chosen'}</span>
                                     </div>
 
-                                    <button if.bind="documentsPathTemp[$index]"
+                                    <button type="button" if.bind="documentsPathTemp[$index]"
                                         class="btn btn-primary justify-content-center"
                                         click.delegate="downloadDocument($index)">${doc}
                                     </button>
@@ -151,7 +151,7 @@
                                         if.bind="error.documentsFile[$index]">${error.documentsFile[$index]}</span>
                                 </td>
                                 <td if.bind="!readOnly">
-                                    <button class="btn btn-danger pull-right"
+                                    <button type="button" class="btn btn-danger pull-right"
                                         click.delegate="onRemoveDocument($index)">-</button>
                                 </td>
                             </tr>

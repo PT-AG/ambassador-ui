@@ -130,7 +130,7 @@
           <thead>
             <th class="col-md-11">File</th>
             <th if.bind="!readOnly" class="col-md-1">
-              <button click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
+              <button type="button" click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
             </th>
           </thead>
           <tbody>
@@ -141,15 +141,15 @@
             </tr>
             <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
               <td if.bind="readOnly">
-                <button class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
+                <button type="button" class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
               </td>
               <td if.bind="!readOnly">
                 <input if.bind="!documentsPathTemp[$index]" type="file" id="documentInput${$index}" value.bind="documentUpload" change.delegate="documentInputChanged($index)" accept=".pdf, .xls, .xlsx, .doc, .docx">
-                <button if.bind="documentsPathTemp[$index]" class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
+                <button type="button" if.bind="documentsPathTemp[$index]" class="btn btn-primary justify-content-center" click.delegate="downloadDocument($index)">${doc}</button>
                 <span class="text-danger" if.bind="error.DocumentsFile[$index]">${error.DocumentsFile[$index]}</span>
               </td>
               <td if.bind="!readOnly">
-                  <button class="btn btn-danger pull-right" click.delegate="onRemoveDocument($index)">-</button>
+                  <button type="button" class="btn btn-danger pull-right" click.delegate="onRemoveDocument($index)">-</button>
               </td>
             </tr>
           </tbody>
