@@ -4,6 +4,7 @@ import moment from "moment";
 import numeral from "numeral";
 import { Dialog } from "../../../au-components/dialog/dialog";
 import { Service } from "./service";
+import { InternNoteDetail } from "./dialog-template/intern-note-detail";
 import { PermissionHelper } from "../../../utils/permission-helper";
 import {
   VERIFICATION,
@@ -14,7 +15,7 @@ import {
 
 @inject(Router, Service, Dialog, PermissionHelper)
 export class List {
-  context = ["Hapus"];
+  context = ["Rincian", "Hapus"];
 
   fromPurchasingColumns = [
     {
@@ -136,6 +137,10 @@ export class List {
     this.isRetur = this.activeRole.key == "RETUR";
   }
 
+  openDetail(row) {
+    this.dialog.show(InternNoteDetail, { expedition: row });
+  }
+
   initPermission() {
     this.roles = [VERIFICATION, CASHIER, ACCOUNTING, RETUR];
     this.accessCount = 0;
@@ -202,6 +207,9 @@ export class List {
     let data = arg.data;
 
     switch (arg.name) {
+      case "Rincian":
+        this.openDetail(data);
+        break;
       case "Hapus":
         switch (this.activeRole.key) {
           case "VERIFICATION":
