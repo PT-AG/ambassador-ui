@@ -9,6 +9,8 @@ var FabricTypeLoader = require('../../../loader/fabric-type-loader');
 var SectionLoader = require('../../../loader/garment-sections-loader');
 var BuyerLoader = require('../../../loader/garment-buyers-loader');
 var ShippingStaffLoader = require('../../../loader/garment-shipping-staff-loader');
+var VatTaxLoader = require('../../../loader/vat-tax-loader');
+var LCLoader = require('../../../loader/garment-shipping-letter-of-credit');
 
 @inject(Service, CoreService, AuthService)
 export class DataForm {
@@ -93,15 +95,15 @@ export class DataForm {
                 }
             }
 
+            if (this.data.invoiceType) {
+                this.invoiceType = this.data.invoiceType;
+            }
+
             if (this.data.shippingStaffId > 0) {
                 this.shippingStaff = {
                     id: this.data.shippingStaffId,
                     name: this.data.shippingStaff
                 }
-            }
-
-            if (this.data.invoiceType) {
-                this.invoiceType = this.data.invoiceType;
             }
 
             if (this.data.section) {
@@ -113,6 +115,17 @@ export class DataForm {
 
             if (this.data.buyerAgent) {
                 this.buyer = this.data.buyerAgent;
+            }
+
+            if (this.data.isUseVat) {
+                this.vatTax = this.data.vat;
+            }
+
+            if (this.data.paymentTerm == 'LC') {
+                this.selectedLC = {
+                    documentCreditNo : this.data.lcNo,
+                    date : this.data.lcDate
+                }
             }
 
             this.data.bankAccountId = this.data.bankAccountId;
@@ -207,6 +220,19 @@ export class DataForm {
 
     fabricTypeView = (acc) => {
         return `${acc.Name}`;
+    };
+
+    get vatTaxLoader() {
+        return VatTaxLoader;
+    };
+
+    vatTaxView = (vatTax) => {
+        var rate = vatTax.rate ? vatTax.rate : vatTax.Rate;
+        return `${rate}`
+    };
+
+    get lcLoader() {
+        return LCLoader;
     };
 
     async invoiceTypeChanged(newValue, oldValue) {

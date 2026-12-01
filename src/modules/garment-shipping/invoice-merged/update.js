@@ -27,7 +27,6 @@ export class Update {
     var id = decoded;
 
     this.data = await this.service.getById(id);
-    console.log(this.data);
     if (this.data.isUsed == true) {
       this.isUsed = true;
     } else {

@@ -41,7 +41,7 @@
             </au-textbox>
 
             <au-datepicker label="TGL" value.bind="data.invoiceDate" error.bind="error.InvoiceDate"
-                read-only.bind="true" options.bind="length4">
+                read-only.bind="readOnly" options.bind="length4">
             </au-datepicker>
 
             <au-textbox label="From" value.bind="data.from" error.bind="error.From" read-only.bind="readOnly"
@@ -56,8 +56,8 @@
                 read-only.bind="readOnly" options.bind="length4">
             </au-multiline>
 
-            <au-multiline label="NPWP" value.bind="data.npwp" error.bind="error.NPWP" read-only.bind="readOnly"
-                options.bind="length">
+            <au-multiline label="NPWP" value.bind="data.npwp" error.bind="error.NPWP" 
+                read-only.bind="readOnly" options.bind="length">
             </au-multiline>
 
             <au-multiline label="Alamat Consignee" value.bind="data.consigneeAddress"
@@ -100,7 +100,7 @@
                 error.bind="error.ShippingPer" read-only.bind="readOnly" options.bind="length4">
             </au-textbox>
 
-            <au-datepicker if.bind="data.packingListType == 'EXPORT'" label="SailingDate" value.bind="data.sailingDate"
+            <au-datepicker label="SailingDate" value.bind="data.sailingDate"
                 error.bind="error.SailingDate" read-only.bind="readOnly " options.bind="length4">
             </au-datepicker>
 
