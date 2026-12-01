@@ -1,6 +1,6 @@
 import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
-import { Service } from './service';
+import { Service, validateDispositionBeforeSave, handleDispositionSaveError } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
 
 
@@ -240,12 +240,22 @@ export class Edit {
                 // }
             }
             // this.data.Amount =(this.data.DPP+this.data.VatValue+this.data.MiscAmount)-this.data.IncomeTaxValue;
+            this.data.MiscAmount = Number(this.data.MiscAmount || 0);
             this.data.Amount = (this.data.DPP + vatCalculate + this.data.MiscAmount) - incomeTaxCalculate;
             // this.data.IncomeTaxValue = this.data.IncomeTaxValueView;
             // this.data.VatValue = this.data.VatValueView;
 
 
         }
+
+        const validation = validateDispositionBeforeSave(this.data);
+        if (!validation.isValid) {
+            this.error = validation.error;
+            alert(`Data belum lengkap / tidak valid:\n- ${validation.messages.join("\n- ")}`);
+            return;
+        }
+        this.error = {};
+
         console.log("save edit", this.data);
         this.service.update(this.data)
             .then(result => {
@@ -256,11 +266,7 @@ export class Edit {
 
             })
             .catch(e => {
-                if (e.statusCode == 500) {
-                    alert("Terjadi Kesalahan Pada Sistem!\nHarap Simpan Kembali!");
-                } else {
-                    this.error = e;
-                }
+                this.error = handleDispositionSaveError(e);
             })
     }
 }

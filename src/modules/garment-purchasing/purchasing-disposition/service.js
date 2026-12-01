@@ -80,3 +80,172 @@ export class ServiceCore extends RestService {
         return super.list(endpoint, info);
     }
 }
+
+function isBlank(value) {
+    return value === null || value === undefined || String(value).trim() === "";
+}
+
+function collectErrorMessages(err, keyPrefix) {
+    const messages = [];
+    if (!err) {
+        return messages;
+    }
+
+    if (typeof err === "string") {
+        if (err.trim()) {
+            messages.push(keyPrefix ? `${keyPrefix}: ${err}` : err);
+        }
+        return messages;
+    }
+
+    if (Array.isArray(err)) {
+        err.forEach((item, index) => {
+            const label = keyPrefix === "DocumentsFile"
+                ? `File Dokumen baris ${index + 1}`
+                : keyPrefix === "Items"
+                    ? `Item baris ${index + 1}`
+                    : `${keyPrefix || "Baris"} ${index + 1}`;
+            messages.push(...collectErrorMessages(item, label));
+        });
+        return messages;
+    }
+
+    if (typeof err === "object") {
+        Object.keys(err).forEach(key => {
+            if (key === "statusCode" || key === "apiVersion") {
+                return;
+            }
+            const nextPrefix = key === "DocumentsFile" || key === "Items" ? key : "";
+            messages.push(...collectErrorMessages(err[key], nextPrefix));
+        });
+    }
+
+    return messages;
+}
+
+export function validateDispositionDocuments(data, error, existingPaths = []) {
+    let isValid = true;
+    const safeData = data || {};
+    const safeError = error || {};
+
+    const documentsFile = Array.isArray(safeData.DocumentsFile) ? safeData.DocumentsFile : [];
+    const documentsFileName = Array.isArray(safeData.DocumentsFileName) ? safeData.DocumentsFileName : [];
+    const paths = Array.isArray(existingPaths) ? existingPaths : [];
+    const rowCount = Math.max(documentsFile.length, documentsFileName.length);
+
+    if (safeData.PaymentType === "T/T AFTER" && rowCount === 0) {
+        safeError.DocumentsFile = "Dokumen harus diisi";
+        return false;
+    }
+
+    const docErrors = [];
+    for (let i = 0; i < rowCount; i++) {
+        const fileContent = documentsFile[i];
+        const hasExistingPath = Boolean(paths[i] && String(paths[i]).trim() !== "");
+        if (isBlank(fileContent) && !hasExistingPath) {
+            docErrors[i] = "File harus di-upload";
+            isValid = false;
+        } else {
+            docErrors[i] = "";
+        }
+    }
+
+    safeError.DocumentsFile = rowCount > 0 ? docErrors : [];
+    return isValid;
+}
+
+export function validateDispositionBeforeSave(data) {
+    const safeData = data || {};
+    const error = {};
+
+    if (isBlank(safeData.Category)) {
+        error.Category = "Kategori harus diisi";
+    }
+    if (!safeData.SupplierCode && !safeData.SupplierId) {
+        error.Supplier = "Supplier harus diisi";
+    }
+    if (!safeData.CurrencyCode && !safeData.CurrencyId) {
+        error.Currency = "Mata Uang harus diisi";
+    }
+    if (isBlank(safeData.Bank)) {
+        error.Bank = "Bank harus diisi";
+    }
+    if (isBlank(safeData.ConfirmationOrderNo)) {
+        error.ConfirmationOrderNo = "No Order Confirmation harus diisi";
+    }
+    if (isBlank(safeData.PaymentType)) {
+        error.PaymentType = "Term Pembayaran harus diisi";
+    }
+    if (isBlank(safeData.PaymentDueDate)) {
+        error.PaymentDueDate = "Tanggal Jatuh Tempo harus diisi";
+    }
+    if (isBlank(safeData.ApprovedStaffBy)) {
+        error.ApprovedStaffBy = "Nama Staff harus diisi";
+    }
+
+    const items = Array.isArray(safeData.Items) ? safeData.Items : [];
+    if (items.length === 0) {
+        error.itemscount = "Detail item harus diisi";
+    } else {
+        const isTTAfter = safeData.PaymentType === "T/T AFTER";
+        let hasItemError = false;
+        const itemErrors = items.map(item => {
+            const rowErr = {};
+            const hasDetails = item && Array.isArray(item.Details) && item.Details.length > 0;
+            const hasPoOrIn = item && (!isBlank(item.EPONo) || item.EPOId > 0) && (!isTTAfter || !isBlank(item.INNo));
+            if (!hasPoOrIn || !hasDetails) {
+                rowErr.Epo = isTTAfter
+                    ? "No Note Intern / EPO dan detail harus diisi"
+                    : "No PO External dan detail harus diisi";
+                hasItemError = true;
+            }
+            return rowErr;
+        });
+
+        if (hasItemError) {
+            error.Items = itemErrors;
+        }
+    }
+
+    // Validate DocumentsFile without falling back to existing paths alone if backend Update re-uploads files
+    validateDispositionDocuments(safeData, error, []);
+
+    const messages = collectErrorMessages(error);
+    return {
+        isValid: messages.length === 0,
+        error,
+        messages
+    };
+}
+
+export function handleDispositionSaveError(e) {
+    if (e && e.statusCode == 500) {
+        const detail = e.message ? `\nDetail: ${e.message}` : "";
+        alert(`Terjadi Kesalahan Pada Sistem!${detail}\nHarap periksa data dan simpan kembali!`);
+        return { message: e.message || "Terjadi Kesalahan Pada Sistem" };
+    }
+
+    if (typeof e === "string" && e.trim()) {
+        alert(`Gagal menyimpan data:\n- ${e}`);
+        return { message: e };
+    }
+
+    if (e instanceof Error) {
+        const msg = e.message || "Terjadi kesalahan saat menghubungi server.";
+        alert(`Gagal menyimpan data:\n- ${msg}`);
+        return { message: msg };
+    }
+
+    if (e && typeof e === "object") {
+        const messages = collectErrorMessages(e);
+        if (messages.length > 0) {
+            alert(`Gagal menyimpan data:\n- ${messages.join("\n- ")}`);
+        } else {
+            alert("Gagal menyimpan data. Harap periksa kembali input yang ditandai merah.");
+        }
+        return e;
+    }
+
+    alert("Terjadi kesalahan yang tidak diketahui saat menyimpan data.");
+    return {};
+}

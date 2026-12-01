@@ -1,6 +1,6 @@
 import {inject, Lazy} from 'aurelia-framework';
 import {Router} from 'aurelia-router';
-import {Service,ServiceCore} from './service';
+import { Service, ServiceCore, validateDispositionBeforeSave, handleDispositionSaveError } from './service';
 import {activationStrategy} from 'aurelia-router';
 import moment from 'moment';
 import { AuthService } from "aurelia-authentication";
@@ -110,11 +110,20 @@ export class Create {
                 // }
             }
             // this.data.Amount =(this.data.DPP+this.data.VatValue+this.data.MiscAmount)-this.data.IncomeTaxValue;
-            this.data.Amount = parseFloat((this.data.DPP+vatCalculate+this.data.MiscAmount)-incomeTaxCalculate).toFixed(3);
+            this.data.MiscAmount = Number(this.data.MiscAmount || 0);
+            this.data.Amount = parseFloat((this.data.DPP + vatCalculate + this.data.MiscAmount) - incomeTaxCalculate).toFixed(3);
             // this.data.IncomeTaxValue = this.data.IncomeTaxValueView;
             // this.data.VatValue = this.data.VatValueView;
             
         }
+
+        const validation = validateDispositionBeforeSave(this.data);
+        if (!validation.isValid) {
+            this.error = validation.error;
+            alert(`Data belum lengkap / tidak valid:\n- ${validation.messages.join("\n- ")}`);
+            return;
+        }
+        this.error = {};
         
                 console.log(this.data);
         this.service.create(this.data)
@@ -123,11 +132,7 @@ export class Create {
                 this.router.navigateToRoute('create',{}, { replace: true, trigger: true });
             })
             .catch(e => {
-                if (e.statusCode == 500) {
-                    alert("Terjadi Kesalahan Pada Sistem!\nHarap Simpan Kembali!");
-                } else {
-                    this.error = e;
-                }
+                this.error = handleDispositionSaveError(e);
             })
         // console.log(this.data);
     }

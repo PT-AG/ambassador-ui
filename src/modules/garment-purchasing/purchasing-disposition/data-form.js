@@ -1,5 +1,5 @@
 import { inject, bindable, containerless, computedFrom, BindingEngine } from 'aurelia-framework'
-import { Service } from "./service";
+import { Service, validateDispositionDocuments } from "./service";
 import XLSX from 'xlsx';
 import { moment } from "moment";
 var SupplierLoader = require('../../../loader/garment-supplier-loader');
@@ -702,29 +702,10 @@ export class DataForm {
     }
 
     validateDocuments() {
-        let isValid = true;
-
         if (!this.error) {
             this.error = {};
         }
-        if (!Array.isArray(this.error.DocumentsFile)) {
-            this.error.DocumentsFile = [];
-        }
-
-        if (this.data.DocumentsFileName && this.data.DocumentsFileName.length > 0) {
-            for (let i = 0; i < this.data.DocumentsFileName.length; i++) {
-                if (!this.data.DocumentsFile[i] || this.data.DocumentsFile[i] === "") {
-                    if (!this.documentsPathTemp[i] || this.documentsPathTemp[i] === "") {
-                        this.error.DocumentsFile[i] = "File harus di-upload";
-                        isValid = false;
-                    }
-                } else {
-                    this.error.DocumentsFile[i] = "";
-                }
-            }
-        }
-
-        return isValid;
+        return validateDispositionDocuments(this.data, this.error, this.documentsPathTemp);
     }
 
     //atur review dan ukuran pop up
