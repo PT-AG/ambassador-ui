@@ -6,6 +6,7 @@ import numeral from "numeral";
 import { Dialog } from '../../../components/dialog/dialog';
 import { Service } from "./service";
 import { CreateSubmit } from './dialog-template/create-submit';
+import { InternNoteDetail } from './dialog-template/intern-note-detail';
 // import PurchasingDocumentExpeditionService from "../shared/purchasing-document-expedition-service";
 import { PermissionHelper } from "../../../utils/permission-helper";
 import {
@@ -19,6 +20,8 @@ const SupplierLoader = require("../../../loader/garment-supplier-loader");
 
 @inject(Router, Service, PermissionHelper,Dialog)
 export class Create {
+  context = ["Rincian"];
+
   fromPurchasingColumns = [
     { field: "selected", checkbox: true, sortable: false },
     {
@@ -151,6 +154,13 @@ export class Create {
     this.isVerification = this.activeRole.key == "VERIFICATION";
     this.isRetur = this.activeRole.key == "RETUR";
     this.dialog = dialog;
+  }
+
+  contextClickCallback(event) {
+    const arg = event && event.detail ? event.detail : {};
+    if (arg.name === "Rincian" && arg.data) {
+      this.dialog.show(InternNoteDetail, { expedition: arg.data });
+    }
   }
 
   initPermission() {

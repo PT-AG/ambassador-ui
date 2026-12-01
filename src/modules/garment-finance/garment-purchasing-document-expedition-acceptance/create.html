@@ -76,6 +76,8 @@
       sortable.bind="true"
       if.bind="isVerification && !isRetur"
       selections.bind="selectedItems"
+      context.bind="context"
+      context-click.delegate="contextClickCallback($event)"
       options.bind="tableOptions"
     >
     </au-table>
@@ -87,6 +89,8 @@
       sortable.bind="true"
       if.bind="!isVerification && !isRetur"
       selections.bind="selectedItems"
+      context.bind="context"
+      context-click.delegate="contextClickCallback($event)"
       options.bind="tableOptions"
     >
     </au-table>
@@ -98,6 +102,8 @@
       sortable.bind="true"
       if.bind="!isVerification && isRetur"
       selections.bind="selectedItems"
+      context.bind="context"
+      context-click.delegate="contextClickCallback($event)"
       options.bind="tableOptions"
     >
     </au-table>
