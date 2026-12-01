@@ -41,10 +41,10 @@ export class List {
         { 
             field: "IsPosted", title: "Status", formatter: function(value, data, index) {
                 if(data.ReasonRejected) return "DITOLAK dengan alasan: " + data.ReasonRejected;
-                if(data.IsApprovedDirector) return "SUDAH DISETUJUI DIREKSI";
-                if(data.IsApprovedBudget2) return "SUDAH DISETUJUI ANGGARAN2";
-                if(data.IsApprovedBudget1) return "SUDAH DISETUJUI ANGGARAN1";
-                if(data.IsApprovedVerification) return "SUDAH DISETUJUI VERIFICATION";
+                if(data.IsApprovedDirector) return "SUDAH DISETUJUI DIREKTUR KEUANGAN";
+                if(data.IsApprovedBudget2) return "SUDAH DISETUJUI MANAGER KEUANGAN";
+                if(data.IsApprovedBudget1) return "SUDAH DISETUJUI ANGGARAN";
+                if(data.IsApprovedVerification) return "SUDAH DISETUJUI VERIFIKASI";
                 if(data.IsApprovedKabag) return "SUDAH DISETUJUI MANAGER 2";
                 if(data.IsApprovedKasie) return "SUDAH DISETUJUI MANAGER 1";
                 if(data.IsApprovedStaff) return "SUDAH DISETUJUI STAFF";

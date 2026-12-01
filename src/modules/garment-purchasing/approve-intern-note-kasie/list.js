@@ -24,20 +24,22 @@ export class List {
         };
 
         var argS = {
+            size: 1000,
             filter: JSON.stringify(filterS)
         };
 
         var section= await this.serviceCore.searchSection(argS);
         this.filterSection={};
-        var filter="";
-        if(section.data.length>0){
-            for(var staf of section.data){
-                if(filter=="")
-                    filter=`ApprovedStaffBy=="${staf.Name}"`;
-                else
-                    filter+=`|| ApprovedStaffBy=="${staf.Name}"`;
-            }
-            this.filterSection[`${filter}`]=true
+        var staffNames = Array.from(new Set(
+            ((section && section.data) || [])
+                .map(staf => staf && staf.Name)
+                .filter(Boolean)
+        ));
+        if(staffNames.length>0){
+            var filter = staffNames
+                .map(name => `ApprovedStaffBy=="${String(name).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`)
+                .join(" || ");
+            this.filterSection[`(${filter})`]=true
         }
         else{
             this.filterSection[`ApprovedStaffBy=="null"`]=true;
