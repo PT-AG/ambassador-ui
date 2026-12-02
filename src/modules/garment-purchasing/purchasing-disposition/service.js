@@ -198,6 +198,9 @@ export function validateDispositionBeforeSave(data) {
                     ? "No Note Intern / EPO dan detail harus diisi"
                     : "No PO External dan detail harus diisi";
                 hasItemError = true;
+            } else if (!isTTAfter && !isBlank(item.INNo)) {
+                rowErr.Epo = `Nomor Nota Intern (${item.INNo}) tidak berlaku untuk tipe pembayaran ${safeData.PaymentType}`;
+                hasItemError = true;
             }
             return rowErr;
         });
