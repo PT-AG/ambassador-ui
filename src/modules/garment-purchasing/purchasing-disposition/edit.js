@@ -85,6 +85,7 @@ export class Edit {
         }
 
         if (this.data.Items) {
+            const isTTAfter = this.data.PaymentType === "T/T AFTER";
             //var calculateDppSplit = this.data.DPP / this.data.Items.length;
             this.data.Items = this.data.Items.map(item => {
                 var mappingItem = {
@@ -112,8 +113,8 @@ export class Edit {
                     Details: item.Details,
                     EPOId: item.EPOId,
                     EPONo: item.EPONo,
-                    INNo: item.INNo,
-                    INId: item.INId,
+                    INNo: isTTAfter ? item.INNo : null,
+                    INId: isTTAfter ? item.INId : null,
                     GarmentDispositionPurchaseId: item.GarmentDispositionPurchaseId,
                     IncomeTaxValue: item.IncomeTaxValue,
                     IncomeTaxValueView: item.Details.map(detail => detail['PaidPrice']).reduce((sum, current) => sum + current, 0) * (item.IncomeTaxRate / 100),
