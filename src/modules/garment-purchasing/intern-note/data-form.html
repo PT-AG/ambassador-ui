@@ -54,6 +54,14 @@
                     if.bind="(readOnly || isEdit)"
                     options.bind="auInputOptions">
         </au-textbox>
+
+        <au-textbox 
+                    label="Status" 
+                    value.one-way="paymentPathStatus" 
+                    read-only.bind="true"
+                    if.bind="readOnly"
+                    options.bind="auInputOptions">
+        </au-textbox>
         
 <!-- File Upload Section -->
     <div class="row">
