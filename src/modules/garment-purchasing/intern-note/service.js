@@ -64,3 +64,10 @@ export class Service extends RestService {
         return super.post(endpoint, null);
     }
 }
+
+export function getInternNotePaymentStatus(data) {
+    if (!data) {
+        return "";
+    }
+    return (data.IsDisposition || data.Position === 9) ? "Disposisi" : "NI";
+}

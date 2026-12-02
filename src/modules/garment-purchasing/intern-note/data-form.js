@@ -1,5 +1,5 @@
 import { inject, bindable, BindingEngine, observable, computedFrom } from 'aurelia-framework'
-import { Service } from "./service";
+import { Service, getInternNotePaymentStatus } from "./service";
 import XLSX from 'xlsx';
 var CurrencyLoader = require('../../../loader/garment-currencies-by-date-loader');
 var SupplierLoader = require('../../../loader/garment-supplier-loader');
@@ -75,6 +75,11 @@ export class DataForm {
     @computedFrom("data.Id")
     get isEdit() {
         return (this.data.Id || '').toString() != '';
+    }
+
+    @computedFrom("data.IsDisposition", "data.Position")
+    get paymentPathStatus() {
+        return getInternNotePaymentStatus(this.data);
     }
 
     @computedFrom("data.supplier")
