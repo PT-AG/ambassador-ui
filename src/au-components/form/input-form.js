@@ -66,6 +66,9 @@ export class InputForm {
   }
   onsave(event) {
     if (this.__currentOptions.builtInActions && this.hasSave) {
+      if (this.context && this.context.isSaving) {
+        return;
+      }
       var args = { event: event };
       var callback = this.context.saveCallback;
       callback = callback.bind(this.context);

@@ -39,12 +39,9 @@ export class Create {
         }
         if(this.data.Items){
             for(var item of this.data.Items){
-                if(item.Quantity!=item.ActualQuantity){
-                    item.IsSave=true;
-                }
+                item.IsSave = (item.Quantity != item.ActualQuantity);
             }
         }
-        console.log(this.data)
         this.isSaving = true;
         this.service.create(this.data)
             .then(result => {
@@ -54,7 +51,11 @@ export class Create {
             .catch(e => {
                 this.isSaving = false;
                 this.error = e;
-                if (typeof (this.error) == "string") {
+                if (e && e.isNetworkError) {
+                    alert(e.message || "Koneksi terputus atau timeout. Silakan cek daftar data sebelum mencoba simpan ulang.");
+                } else if (e && e.message) {
+                    alert(e.message);
+                } else if (typeof (this.error) == "string") {
                     alert(this.error);
                 } else {
                     alert("Missing Some Data");
