@@ -23,7 +23,7 @@ export class RestService {
   }
 
   parseResult(result) {
-    if (result.statusCode === 500) {
+    if (result.isNetworkError || result.statusCode === 500) {
       return Promise.reject(result);
     }
     else if (result.error) {
@@ -66,14 +66,31 @@ export class RestService {
     this.publish(promise);
     return promise
       .catch(e => {
-        return e.json().then(result => {
-          if (typeof result === 'string')
-            return Promise.resolve({ error: result });
+        if (e && typeof e.json === 'function') {
+          return e.json().then(result => {
+            if (typeof result === 'string')
+              return Promise.resolve({ error: result });
 
-          if (result.error)
-            return Promise.resolve(result);
+            if (result && result.error)
+              return Promise.resolve(result);
 
-          return Promise.resolve(result);
+            return Promise.resolve(result || {
+              statusCode: e.status || 500,
+              isNetworkError: true,
+              message: e.statusText || "Koneksi ke server bermasalah. Silakan cek daftar data terlebih dahulu."
+            });
+          }).catch(() => {
+            return Promise.resolve({
+              statusCode: e.status || 500,
+              isNetworkError: true,
+              message: "Koneksi ke server bermasalah atau timeout. Silakan cek daftar data terlebih dahulu."
+            });
+          });
+        }
+        return Promise.resolve({
+          statusCode: 0,
+          isNetworkError: true,
+          message: "Koneksi terputus atau timeout saat menyimpan. Silakan cek daftar data terlebih dahulu."
         });
       })
       .then(result => {
