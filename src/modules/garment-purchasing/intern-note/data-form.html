@@ -6,6 +6,11 @@
             <button class="btn btn-success" click.delegate="context.save($event)" if.one-way="context.hasSave">Simpan</button>
             <button class="btn btn-danger" click.delegate="context.delete($event)" if.one-way="context.hasDelete">Hapus</button>
             <button class="btn btn-primary" click.delegate="context.rebudget($event)" if.one-way="context.hasRebudget">Ajukan Budget Bulan Depan</button>
+            <button class="btn btn-warning" click.delegate="context.createDisposition($event)" if.one-way="context.hasCreateDisposition">Buat Disposisi</button>
+        </div>
+
+        <div class="alert alert-warning" if.bind="context.budgetStatusNotice" style="margin-bottom: 12px;">
+            <i class="fa fa-info-circle"></i> <strong>${context.budgetStatusNotice}</strong>
         </div>
 
         <au-textbox label="No. Nota Intern" value.bind="data.inNo" error.bind="error.no" read-only.bind="true" if.bind="readOnly || isEdit"

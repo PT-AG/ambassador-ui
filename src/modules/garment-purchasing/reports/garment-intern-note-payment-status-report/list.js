@@ -154,6 +154,8 @@ export class List {
                         _data.NPH = _data.NPH == "" ? "-" : _data.NPH;
                         _data.CorrNo = _data.CorrNo == "" ? "-" : _data.CorrNo;
                         _data.CorrType = _data.CorrType == "" ? "-" : _data.CorrType;
+                        _data.PaymentSource = _data.PaymentSource || "-";
+                        _data.DispositionNo = _data.DispositionNo || "-";
                         _data.Nomor = _data.Nomor == "" ? "-" : _data.Nomor;
 
                         

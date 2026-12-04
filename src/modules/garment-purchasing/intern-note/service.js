@@ -71,3 +71,48 @@ export function getInternNotePaymentStatus(data) {
     }
     return (data.IsDisposition || data.Position === 9) ? "Disposisi" : "NI";
 }
+
+function collectInternNoteErrorMessages(err, seen) {
+    var messages = [];
+    if (!err) {
+        return messages;
+    }
+    if (typeof err === "string") {
+        var trimmed = err.trim();
+        if (trimmed && !seen[trimmed]) {
+            seen[trimmed] = true;
+            messages.push(trimmed);
+        }
+        return messages;
+    }
+    if (Array.isArray(err)) {
+        err.forEach(function (item) {
+            messages = messages.concat(collectInternNoteErrorMessages(item, seen));
+        });
+        return messages;
+    }
+    if (typeof err === "object") {
+        Object.keys(err).forEach(function (key) {
+            if (key === "statusCode" || key === "apiVersion") {
+                return;
+            }
+            messages = messages.concat(collectInternNoteErrorMessages(err[key], seen));
+        });
+    }
+    return messages;
+}
+
+export function handleInternNoteSaveError(e) {
+    if (e && e.statusCode === 500) {
+        alert("Gagal menyimpan, silakan coba lagi!");
+        return { message: e.message || "Gagal menyimpan" };
+    }
+
+    var messages = collectInternNoteErrorMessages(e, {});
+    if (messages.length > 0) {
+        alert("Gagal menyimpan Nota Intern:\n- " + messages.join("\n- "));
+    } else {
+        alert("Gagal menyimpan Nota Intern. Harap periksa kembali input yang ditandai merah.");
+    }
+    return e || {};
+}

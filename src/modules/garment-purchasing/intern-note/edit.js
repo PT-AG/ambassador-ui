@@ -1,6 +1,6 @@
 import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
-import { Service } from './service';
+import { Service, handleInternNoteSaveError } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
 
 @inject(Router, Service)
@@ -40,7 +40,7 @@ export class Edit {
         this.service.update(this.data).then(result => {
             this.cancel();
         }).catch(e => {
-            this.error = e;
+            this.error = handleInternNoteSaveError(e);
         })
     }
 }
