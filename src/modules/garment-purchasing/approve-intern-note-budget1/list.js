@@ -31,7 +31,15 @@ export class List {
         },
         { field: "supplier.Name", title: "Supplier" },
         { field: "items", title: "List No. Invoice", sortable: false },
-        { field: "CreatedBy", title: "Admin Pembelian" }
+        { field: "CreatedBy", title: "Admin Pembelian" },
+        {
+            field: "BudgetSubmissionDate",
+            title: "Keterangan Periode",
+            sortable: false,
+            formatter: function (value, data, index) {
+                return data.BudgetPeriodLabel || "Pengajuan Baru";
+            }
+        }
     ];
     
     context = ["Rincian", "Cetak PDF"];
