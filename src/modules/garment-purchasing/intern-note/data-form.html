@@ -64,7 +64,7 @@
                     label="Status Pembayaran" 
                     value.one-way="paymentPathStatus" 
                     read-only.bind="true"
-                    if.bind="readOnly"
+                    if.bind="readOnly && data.IsApprovedVerification"
                     options.bind="auInputOptions">
         </au-textbox>
         
