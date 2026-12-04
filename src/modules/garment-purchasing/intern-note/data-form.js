@@ -77,7 +77,7 @@ export class DataForm {
         return (this.data.Id || '').toString() != '';
     }
 
-    @computedFrom("data.IsDisposition", "data.Position")
+    @computedFrom("data.IsApprovedVerification", "data.IsDisposition", "data.Position")
     get paymentPathStatus() {
         return getInternNotePaymentStatus(this.data);
     }

@@ -66,7 +66,7 @@ export class Service extends RestService {
 }
 
 export function getInternNotePaymentStatus(data) {
-    if (!data) {
+    if (!data || !data.IsApprovedVerification) {
         return "";
     }
     return (data.IsDisposition || data.Position === 9) ? "Disposisi" : "NI";
