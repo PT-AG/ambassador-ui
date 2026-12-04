@@ -1,137 +1,146 @@
 import { inject } from "aurelia-framework";
 import moment from "moment";
 import numeral from "numeral";
-import XLSX from "xlsx";
 import { Service } from "./service";
 const SupplierLoader = require("../../../../loader/garment-supplier-loader");
 const AccountLoader = require("../../../../loader/account-loader");
 const DispositionLoader = require("../../shared/disposition-note-loader");
-const PurchaseOrderExternalLoader = require('../../../../loader/garment-purchase-order-external-loader');
+const PurchaseOrderExternalLoader = require("../../../../loader/garment-purchase-order-external-loader");
+
+const escapeHtml = (str) =>
+  String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const formatDate = (value) => (value ? moment(value).format("DD MMM YYYY") : "-");
+const formatText = (value) => (value ? value : "-");
+const formatNumber = (value) => numeral(value || 0).format("0,0.00");
+
+const parseLines = (value) => {
+  if (value === null || value === undefined || value === "") return [];
+  return String(value)
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^-\s+/, "").trim())
+    .filter(Boolean);
+};
+
+const formatMultilineDate = (value) => {
+  const lines = parseLines(value);
+  if (!lines.length) return "-";
+  return lines
+    .map((line) => {
+      const parsed = moment(line, ["DD/MM/YYYY", moment.ISO_8601, "YYYY-MM-DD"], true);
+      return parsed.isValid() ? parsed.format("DD MMM YYYY") : escapeHtml(line);
+    })
+    .join("<br>");
+};
+
+const formatMultilineText = (value) => {
+  const lines = parseLines(value);
+  if (!lines.length) return "-";
+  return lines.map((line) => escapeHtml(line)).join("<br>");
+};
+
+const formatMultilineAmount = (value) => {
+  const lines = parseLines(value);
+  if (!lines.length) return "-";
+  return lines
+    .map((line) => {
+      const parsed = numeral(line).value();
+      return parsed !== null && !Number.isNaN(parsed) ? numeral(parsed).format("0,0.00") : escapeHtml(line);
+    })
+    .join("<br>");
+};
 
 @inject(Service)
 export class List {
-
   columns = [
     [
       { field: "DispositionNoteNo", title: "No. Disposisi", rowspan: 2 },
       {
-        field: "DispositionNoteDate", title: "Tgl. Disposisi", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, rowspan: 2
+        field: "DispositionNoteDate",
+        title: "Tgl. Disposisi",
+        formatter: formatDate,
+        rowspan: 2,
       },
       {
-        field: "DispositionNoteDueDate", title: "Tgl. Jatuh Tempo", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, rowspan: 2
+        field: "DispositionNoteDueDate",
+        title: "Tgl. Jatuh Tempo",
+        formatter: formatDate,
+        rowspan: 2,
       },
-      { field: "ProformaNo", title: "Nomor Proforma", rowspan: 2 },
-      { field: "SupplierName", title: "Supplier", rowspan: 2, align: "left", width: "100px" },
-      { field: "CurrencyCode", title: "Kurs", rowspan: 2 },
+      { field: "ProformaNo", title: "Nomor Proforma", formatter: formatText, rowspan: 2 },
+      { field: "SupplierName", title: "Supplier", formatter: formatText, rowspan: 2, align: "left", width: "180px" },
+      { field: "CurrencyCode", title: "Mata Uang", formatter: formatText, rowspan: 2 },
+      { field: "CurrencyRate", title: "Kurs", formatter: formatNumber, rowspan: 2, align: "right" },
+      { title: "Jumlah", colspan: 5, align: "center" },
+      { field: "CategoryName", title: "Kategori", formatter: formatText, rowspan: 2 },
+      { field: "PositionDescription", title: "Posisi", formatter: formatText, rowspan: 2 },
+      { field: "SendToPurchasingRemark", title: "Alasan Retur", formatter: formatText, rowspan: 2 },
       {
-        title: "Jumlah", colspan: 5, formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
+        field: "SendToVerificationDate",
+        title: "Tanggal Pembelian Kirim",
+        formatter: formatDate,
+        rowspan: 2,
       },
-      { field: "CategoryName", title: "Kategori", rowspan: 2 },
-      { field: "PositionDescription", title: "Posisi", rowspan: 2 },
-      { field: "SendToPurchasingRemark", title: "Alasan Retur", rowspan: 2 },
-      {
-        field: "SendToVerificationDate", title: "Tanggal Pembelian Kirim", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, rowspan: 2
-      },
-      {
-        field: "Remark", title: "Keterangan", rowspan: 2
-      },
+      { field: "Remark", title: "Keterangan", formatter: formatText, rowspan: 2 },
       { title: "Verifikasi", colspan: 2 },
-      { field: "VerifiedBy", title: "Verifikator", rowspan: 2 },
+      { field: "VerifiedBy", title: "Verifikator", formatter: formatText, rowspan: 2 },
       { title: "Kasir", colspan: 5 },
-      { field: "ExternalPurchaseOrderNo", title: "PO Eksternal", rowspan: 2 },
+      { field: "ExternalPurchaseOrderNo", title: "PO Eksternal", formatter: formatText, rowspan: 2 },
       {
-        field: "DispositionQuantity", title: "Qty Disposisi", rowspan: 2, formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
+        field: "DispositionQuantity",
+        title: "Qty Disposisi",
+        rowspan: 2,
+        formatter: formatNumber,
+        align: "right",
       },
-      { field: "DeliveryOrderNo", title: "Nomor Surat Jalan", rowspan: 2 },
+      { field: "DeliveryOrderNo", title: "Nomor Surat Jalan", formatter: formatText, rowspan: 2 },
       {
-        field: "DeliveryOrderQuantity", title: "Qty Surat Jalan", rowspan: 2, formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
+        field: "DeliveryOrderQuantity",
+        title: "Qty Surat Jalan",
+        rowspan: 2,
+        formatter: formatNumber,
+        align: "right",
       },
-      { field: "DeliveryOrderNo", title: "Nomor Surat Jalan", rowspan: 2 },
-      { field: "PaymentBillsNo", title: "Nomor BP Kecil", rowspan: 2 },
-      { field: "BillsNo", title: "Nomor BP Besar", rowspan: 2 },
-      { field: "CustomsNoteNo", title: "Nomor Beacukai", rowspan: 2 },
+      { field: "PaymentBillsNo", title: "Nomor BP Kecil", formatter: formatText, rowspan: 2 },
+      { field: "BillsNo", title: "Nomor BP Besar", formatter: formatText, rowspan: 2 },
+      { field: "CustomsNoteNo", title: "Nomor Beacukai", formatter: formatText, rowspan: 2 },
       {
-        field: "CustomsNoteDate", title: "Tanggal Beacukai", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, rowspan: 2
+        field: "CustomsNoteDate",
+        title: "Tanggal Beacukai",
+        formatter: formatDate,
+        rowspan: 2,
       },
-      { field: "UnitReceiptNoteNo", title: "Nomor Bon Terima", rowspan: 2 },
-      { field: "InternalNoteNo", title: "Nomor Nota Intern", rowspan: 2 },
+      { field: "UnitReceiptNoteNo", title: "Nomor Bon Terima", formatter: formatText, rowspan: 2 },
+      { field: "InternalNoteNo", title: "Nomor Nota Intern", formatter: formatText, rowspan: 2 },
       {
-        field: "InternalNoteDate", title: "Tanggal Nota Intern", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, rowspan: 2
+        field: "InternalNoteDate",
+        title: "Tanggal Nota Intern",
+        formatter: formatDate,
+        rowspan: 2,
       },
-      { field: "SendToVerificationby", title: "Staff Ekspedisi", rowspan: 2 },
-      { field: "PurchaseBy", title: "Staff Pembelian", rowspan: 2 }
+      { field: "SendToVerificationby", title: "Staff Ekspedisi", formatter: formatText, rowspan: 2 },
+      { field: "PurchaseBy", title: "Staff Pembelian", formatter: formatText, rowspan: 2 },
     ],
     [
-      {
-        field: "DPPAmount", title: "DPP", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      {
-        field: "VATAmount", title: "PPN", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      {
-        field: "IncomeTaxAmount", title: "PPh", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      {
-        field: "OthersExpenditureAmount", title: "Biaya Lain-lain", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      {
-        field: "TotalAmount", title: "Total", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      {
-        field: "VerificationAcceptedDate", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, title: "Tgl Terima"
-      },
-      {
-        field: "VerifiedDate", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, title: "Tgl Kirim"
-      },
-      {
-        field: "CashierAcceptedDate", formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "";
-        }, title: "Tgl Terima"
-      },
-      {
-        field: "BankExpenditureNoteDate", title: "Tgl Bayar"
-      },
-      { field: "BankExpenditureNoteNo", title: "No Bukti Pengeluaran Bank" },
-      {
-        field: "PaidAmount", title: "Nominal Yang Dibayar", formatter: (value, data) => {
-          return numeral(value).format("0,0.00")
-        }, align: "right"
-      },
-      { field: "CurrencyCode", title: "Mata Uang" }
-    ]
-  ]
+      { field: "DPPAmount", title: "DPP", formatter: formatNumber, align: "right" },
+      { field: "VATAmount", title: "PPN", formatter: formatNumber, align: "right" },
+      { field: "IncomeTaxAmount", title: "PPh", formatter: formatNumber, align: "right" },
+      { field: "OthersExpenditureAmount", title: "Biaya Lain-lain", formatter: formatNumber, align: "right" },
+      { field: "TotalAmount", title: "Total", formatter: formatNumber, align: "right" },
+      { field: "VerificationAcceptedDate", title: "Tgl Terima", formatter: formatDate },
+      { field: "VerifiedDate", title: "Tgl Kirim", formatter: formatDate },
+      { field: "CashierAcceptedDate", title: "Tgl Terima", formatter: formatDate },
+      { field: "BankExpenditureNoteDate", title: "Tgl Bayar", formatter: formatMultilineDate },
+      { field: "BankExpenditureNoteNo", title: "No Bukti Pengeluaran Bank", formatter: formatMultilineText },
+      { field: "PaidAmount", title: "Nominal Yang Dibayar", formatter: formatMultilineAmount, align: "right" },
+      { field: "CurrencyCode", title: "Mata Uang", formatter: formatText },
+    ],
+  ];
 
-  itemYears = [];
   controlOptions = {
     label: {
       length: 4,
@@ -153,43 +162,15 @@ export class List {
     this.info = {};
     this.error = {};
     this.data = [];
-    this.isEmpty = true;
-    this.currency = "";
-    this.purchase = 0;
-    this.payment = 0;
-    this.closingBalance = 0;
-    this.itemMonths = [
-      { text: "January", value: 1 },
-      { text: "February", value: 2 },
-      { text: "March", value: 3 },
-      { text: "April", value: 4 },
-      { text: "May", value: 5 },
-      { text: "June", value: 6 },
-      { text: "July", value: 7 },
-      { text: "August", value: 8 },
-      { text: "September", value: 9 },
-      { text: "October", value: 10 },
-      { text: "November", value: 11 },
-      { text: "Desember", value: 12 },
-    ];
-    this.currentYear = moment().format("YYYY");
-
-    this.info.month = { text: "January", value: 1 };
-    this.info.year = this.currentYear;
-
-    for (var i = parseInt(this.currentYear); i >= 2018; i--) {
-      this.itemYears.push(i.toString());
-    }
+    this.flag = false;
   }
 
   async bind() {
-    console.log("here");
-    this.positionOptions = await this.service.getPosition()
-      .then((response) => response.data)
+    this.positionOptions = await this.service.getPosition().then((response) => response.data);
   }
 
-  get poEksLoader(){
-      return PurchaseOrderExternalLoader;
+  get poEksLoader() {
+    return PurchaseOrderExternalLoader;
   }
 
   poEksLoaderView = (purchaseOrderExternal) => {
@@ -204,30 +185,37 @@ export class List {
     return supplier.code + " - " + supplier.name;
   };
 
-  loader = (info) => {
+  buildParams() {
+    const dispositionId = this.info && this.info.dispositionNote ? this.info.dispositionNote.Id : 0;
+    const supplierId = this.info && this.info.supplier ? this.info.supplier.Id : 0;
+    const epoId = this.info && this.info.purchaseOrderExternal ? this.info.purchaseOrderExternal.Id : 0;
+    const position = this.info && this.info.position ? this.info.position.Value : 0;
+    const startDate =
+      this.info.startDate && this.info.startDate != "Invalid Date"
+        ? moment(this.info.startDate).format("YYYY-MM-DD")
+        : "";
+    const endDate =
+      this.info.endDate && this.info.endDate != "Invalid Date"
+        ? moment(this.info.endDate).format("YYYY-MM-DD")
+        : "";
+    const purchasingStaff = this.info && this.info.account ? this.info.account.username : "";
 
-    let dispositionId = this.info && this.info.dispositionNote ? this.info.dispositionNote.Id : 0;
-    let supplierId = this.info && this.info.supplier ? this.info.supplier.Id : 0;
-    let epoId = this.info && this.info.purchaseOrderExternal ? this.info.purchaseOrderExternal.Id : 0;
-    let position = this.info && this.info.position ? this.info.position.Value : 0;
-    let startDate = this.info.startDate && this.info.startDate != "Invalid Date" ? moment(this.info.startDate).format("YYYY-MM-DD") : null;
-    let endDate = this.info.endDate && this.info.endDate != "Invalid Date" ? moment(this.info.endDate).format("YYYY-MM-DD") : null;
-    let purchasingStaff = this.info && this.info.account ? this.info.account.username : "";
+    return { dispositionId, epoId, supplierId, position, startDate, endDate, purchasingStaff };
+  }
 
-
-    let params = {
-      dispositionId, epoId, supplierId, position, startDate, endDate, purchasingStaff
-    };
-
+  loader = () => {
+    const params = this.buildParams();
+    if (!params.startDate) delete params.startDate;
+    if (!params.endDate) delete params.endDate;
 
     return this.flag
       ? this.service.search(params).then((result) => {
-
-        return {
-          total: 0,
-          data: result.data
-        };
-      })
+          const rows = result && result.data ? result.data : [];
+          return {
+            total: rows.length,
+            data: rows,
+          };
+        })
       : { total: 0, data: [] };
   };
 
@@ -238,47 +226,15 @@ export class List {
   }
 
   excel() {
-    let dispositionId = this.info && this.info.dispositionNote ? this.info.dispositionNote.Id : 0;
-    let supplierId = this.info && this.info.supplier ? this.info.supplier.Id : 0;
-    let epoId = this.info && this.info.purchaseOrderExternal ? this.info.purchaseOrderExternal.Id : 0;
-    let position = this.info && this.info.position ? this.info.position.Value : 0;
-    let startDate = this.info.startDate && this.info.startDate != "Invalid Date" ? moment(this.info.startDate).format("YYYY-MM-DD") : null;
-    let endDate = this.info.endDate && this.info.endDate != "Invalid Date" ? moment(this.info.endDate).format("YYYY-MM-DD") : null;
-    let purchasingStaff = this.info && this.info.account ? this.info.account.username : "";
-
-
-    let params = {
-      dispositionId, epoId, supplierId, position, startDate, endDate, purchasingStaff
-    };
-
-    this.service.getXls(params);
-
-    // this.getExcelData();
-  }
-
-  pdf() {
-    let dispositionId = this.info && this.info.dispositionNote ? this.info.dispositionNote.Id : 0;
-    let supplierId = this.info && this.info.supplier ? this.info.supplier.Id : 0;
-    let position = this.info && this.info.position ? this.info.position.Value : 0;
-    let startDate = this.info.startDate && this.info.startDate != "Invalid Date" ? moment(this.info.startDate).format("YYYY-MM-DD") : null;
-    let endDate = this.info.endDate && this.info.endDate != "Invalid Date" ? moment(this.info.endDate).format("YYYY-MM-DD") : null;
-    let purchasingStaff = this.info && this.info.account ? this.info.account.username : "";
-
-
-    let params = {
-      dispositionId, supplierId, position, startDate, endDate, purchasingStaff
-    };
-
-    this.service.getPdf(params);
-
-    // this.getExcelData();
+    this.service.getXls(this.buildParams());
   }
 
   reset() {
     this.flag = false;
     this.info.supplier = undefined;
     this.info.purchaseOrderExternal = undefined;
-    this.info.position = this.positionOptions[0];
+    this.info.position =
+      this.positionOptions && this.positionOptions.length ? this.positionOptions[0] : undefined;
     this.info.dispositionNote = undefined;
     this.info.startDate = null;
     this.info.endDate = null;

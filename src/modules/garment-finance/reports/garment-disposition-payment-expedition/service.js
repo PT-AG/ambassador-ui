@@ -14,7 +14,14 @@ export class Service extends RestService {
   }
 
   getXls(info) {
-    let endpoint = `${serviceUri}/xls?dispositionId=${info.dispositionId}&epoId=${info.epoId}&supplierId=${info.supplierId}&startDate=${info.startDate}&endDate=${info.endDate}&purchasingStaff=${info.purchasingStaff}&position=${info.position}`;
+    let query = `dispositionId=${info.dispositionId || 0}&epoId=${info.epoId || 0}&supplierId=${info.supplierId || 0}&purchasingStaff=${encodeURIComponent(info.purchasingStaff || "")}&position=${info.position || 0}`;
+    if (info.startDate) {
+      query += `&startDate=${encodeURIComponent(info.startDate)}`;
+    }
+    if (info.endDate) {
+      query += `&endDate=${encodeURIComponent(info.endDate)}`;
+    }
+    let endpoint = `${serviceUri}/xls?${query}`;
     return super.getXls(endpoint);
   }
 
