@@ -74,18 +74,14 @@ export class List {
         rowspan: 2,
         sortable: true,
       },
-      // {
-      //   field: "SendToVerificationDate",
-      //   title: "Tgl Pembelian Kirim",
-      //   formatter: function (value, data, index) {
-      //     return value ? moment(value).format("DD MMM YYYY") : "-";
-      //   },
-      //   rowspan: 2,
-      //   sortable: true,
-      // },
       {
-        title: "Tgl Pembelian Kirim", colspan: 2 
-
+        field: "SendToVerificationDate",
+        title: "Tgl Pembelian Kirim",
+        formatter: function (value, data, index) {
+          return value ? moment(value).format("DD MMM YYYY") : "-";
+        },
+        rowspan: 2,
+        sortable: true,
       },
       { field: "Remark", title: "Keterangan", rowspan: 2, sortable: true },
       { field: "SendToVerificationBy", title: "Admin", rowspan: 2, sortable: true },
@@ -96,7 +92,7 @@ export class List {
         sortable: true,
         rowspan: 2,
       },
-      { title: "Kasir", colspan: 3 },
+      { title: "Kasir", colspan: 5 },
       { title: "Pembelian", colspan: 3 },
       { title: "Accounting", colspan: 2 },
     ],
@@ -139,22 +135,6 @@ export class List {
         align: "right",
       },
       {
-        field: "SendToVerificationDate",
-        title: "Verifikasi",
-        formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "-";
-        },
-        sortable: true,
-      },
-      {
-        field: "SendToAccountingDate",
-        title: "Accounting",
-        formatter: function (value, data, index) {
-          return value ? moment(value).format("DD MMM YYYY") : "-";
-        },
-        sortable: true,
-      },
-      {
         field: "VerificationAcceptedDate",
         title: "Tgl Terima",
         formatter: function (value, data, index) {
@@ -175,6 +155,22 @@ export class List {
         title: "Tgl Terima",
         formatter: function (value, data, index) {
           return value ? moment(value).format("DD MMM YYYY") : "-";
+        },
+        sortable: true,
+      },
+      {
+        field: "PaymentSource",
+        title: "Sumber Bayar",
+        formatter: function (value, data, index) {
+          return value || "-";
+        },
+        sortable: true,
+      },
+      {
+        field: "DispositionNo",
+        title: "No. Disposisi",
+        formatter: function (value, data, index) {
+          return value || "-";
         },
         sortable: true,
       },
@@ -244,8 +240,8 @@ export class List {
   startDateLabel = "Tgl Pembelian Kirim Verifikasi Awal";
   endDateLabel = "Tgl Pembelian Kirim Verifikasi Akhir";
 
-  startDateAccountingLabel  = "Tgl Kirim ke Accounting Awal";
-  endDateAccountingLabel = "Tgl Kirim ke Accounting Awal";
+  startDateAccountingLabel = "Tgl Kirim ke Accounting Awal";
+  endDateAccountingLabel = "Tgl Kirim ke Accounting Akhir";
 
   constructor(service, azureService) {
     this.service = service;
@@ -264,6 +260,7 @@ export class List {
       { text: "Kirim ke Pembelian (Not Verified)", value: 6 },
       { text: "Kirim ke Accounting", value: 7 },
       { text: "Accounting (Diterima)", value: 8 },
+      { text: "Pembayaran Disposisi", value: 9 },
     ];
   }
 
@@ -375,6 +372,8 @@ export class List {
     this.status = { value: 0 };
     this.dateFrom = undefined;
     this.dateTo = undefined;
+    this.dateFromAccounting = undefined;
+    this.dateToAccounting = undefined;
     this.tableList.refresh();
   }
 
@@ -399,6 +398,14 @@ export class List {
 
       filter.startDate = moment(filter.startDate).format("MM/DD/YYYY");
       filter.endDate = moment(filter.endDate).format("MM/DD/YYYY");
+    }
+
+    if (this.dateFromAccounting && this.dateFromAccounting != "Invalid Date") {
+      filter.startDateAccounting = this.dateFromAccounting;
+      filter.endDateAccounting = this.dateToAccounting;
+
+      filter.startDateAccounting = moment(filter.startDateAccounting).format("MM/DD/YYYY");
+      filter.endDateAccounting = moment(filter.endDateAccounting).format("MM/DD/YYYY");
     }
 
     this.service.xls(filter);
