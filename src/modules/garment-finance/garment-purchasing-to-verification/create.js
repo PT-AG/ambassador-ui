@@ -57,29 +57,17 @@ export class Create {
 
         this.dialog.show(CreateSubmit)
             .then((response) => {
-                console.log(response)
-                if (!response.wasCancelled) {
-                    if (response.output.context == 'Verification') {
-                        this.service.createVerification(this.data)
-                            .then(result => {
-                                alert("Data berhasil dibuat");
-                                this.router.navigateToRoute('create', {}, { replace: true, trigger: true });
-                            })
-                            .catch(e => {
-                                this.error = e;
-                            });
-                    } else if (response.output.context == 'Accounting') {
-                        this.service.createAccounting(this.data)
-                            .then(result => {
-                                alert("Data berhasil dibuat");
-                                this.router.navigateToRoute('create', {}, { replace: true, trigger: true });
-                            })
-                            .catch(e => {
-                                this.error = e;
-                            });
-                    }
+                if (!response.wasCancelled && response.output && response.output.context == 'Verification') {
+                    this.service.createVerification(this.data)
+                        .then(result => {
+                            alert("Data berhasil dibuat");
+                            this.router.navigateToRoute('create', {}, { replace: true, trigger: true });
+                        })
+                        .catch(e => {
+                            this.error = e;
+                        });
                 }
-            })
+            });
 
         // this.service.create(this.data)
         //     .then(result => {
