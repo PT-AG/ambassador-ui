@@ -1,6 +1,6 @@
 import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
-import { Service } from './service';
+import { Service, handleInternNoteSaveError } from './service';
 import { activationStrategy } from 'aurelia-router';
 import moment from 'moment';
 
@@ -132,15 +132,8 @@ export class Create {
                 alert("Data berhasil dibuat");
                 this.router.navigateToRoute('create', {}, { replace: true, trigger: true });
             })
-            .catch(e =>
-                 {
-                if (e.statusCode === 500) 
-                {
-                    alert("Gagal menyimpan, silakan coba lagi!");
-                } else 
-                {
-                    this.error = e;
-                }
+            .catch(e => {
+                this.error = handleInternNoteSaveError(e);
             })
         }
     }
