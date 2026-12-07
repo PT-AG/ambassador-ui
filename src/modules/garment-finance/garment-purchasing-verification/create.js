@@ -105,6 +105,8 @@ export class Create {
                                 })
                                 .catch(e => {
                                     this.error = e;
+                                    const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses data.";
+                                    alert(message);
                                 });
                         } else if (response.output.context == 'Accounting') {
                             this.service.sendToAccounting(this.selectedExpedition.Id)
@@ -114,6 +116,8 @@ export class Create {
                                 })
                                 .catch(e => {
                                     this.error = e;
+                                    const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses data.";
+                                    alert(message);
                                 });
                         }
                     }
@@ -142,6 +146,8 @@ export class Create {
                                 })
                                 .catch(e => {
                                     this.error = e;
+                                    const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses data.";
+                                    alert(message);
                                 });
                         }
                     }

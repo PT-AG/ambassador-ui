@@ -280,6 +280,8 @@ export class Create {
             })
             .catch((e) => {
               this.error = e;
+              const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses penerimaan dokumen.";
+              alert(message);
             });
           break;
         case "CASHIER":
@@ -295,6 +297,8 @@ export class Create {
             })
             .catch((e) => {
               this.error = e;
+              const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses penerimaan dokumen.";
+              alert(message);
             });
           break;
         case "ACCOUNTING":
@@ -317,6 +321,8 @@ export class Create {
             })
             .catch((e) => {
               this.error = e;
+              const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses penerimaan dokumen.";
+              alert(message);
             });
           }else{
             this.service
@@ -331,6 +337,8 @@ export class Create {
             })
             .catch((e) => {
               this.error = e;
+              const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses penerimaan dokumen.";
+              alert(message);
             });
           }
         });
@@ -349,6 +357,8 @@ export class Create {
             })
             .catch((e) => {
               this.error = e;
+              const message = (e && (e.message || (typeof e.error === "string" ? e.error : null))) || "Gagal memproses penerimaan dokumen.";
+              alert(message);
             });
           break;
         default:
