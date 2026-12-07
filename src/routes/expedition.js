@@ -1009,4 +1009,64 @@ module.exports = [
           iconClass: 'fa fa-dashboard'
       }
   },
+  {
+      route: '/purchasing/approve-disposition/verification',
+      name: 'approve-purchasing-disposition-verification',
+      moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+      nav: true,
+      title: 'Approve Disposisi Pembayaran - Verifikasi',
+      auth: true,
+      settings: {
+          group: "finance",
+          subGroup: "approval",
+          permission: { "E42": 1 },
+          iconClass: 'fa fa-calculator',
+          type: "verification"
+      }
+  },
+  {
+      route: '/purchasing/approve-disposition/budget1',
+      name: 'approve-purchasing-disposition-budget1',
+      moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+      nav: true,
+      title: 'Approve Disposisi Pembayaran - Anggaran',
+      auth: true,
+      settings: {
+          group: "finance",
+          subGroup: "approval",
+          permission: { "E43": 1 },
+          iconClass: 'fa fa-calculator',
+          type: "budget1"
+      }
+  },
+  {
+      route: '/purchasing/approve-disposition/budget2',
+      name: 'approve-purchasing-disposition-budget2',
+      moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+      nav: true,
+      title: 'Approve Disposisi Pembayaran - Manager Keuangan',
+      auth: true,
+      settings: {
+          group: "finance",
+          subGroup: "approval",
+          permission: { "E44": 1 },
+          iconClass: 'fa fa-calculator',
+          type: "budget2"
+      }
+  },
+  {
+      route: '/purchasing/approve-disposition/director',
+      name: 'approve-purchasing-disposition-director',
+      moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+      nav: true,
+      title: 'Approve Disposisi Pembayaran - Direktur Keuangan',
+      auth: true,
+      settings: {
+          group: "finance",
+          subGroup: "approval",
+          permission: { "E45": 1 },
+          iconClass: 'fa fa-calculator',
+          type: "director"
+      }
+  },
 ];

@@ -6,8 +6,14 @@
         <div slot="actions" class="btn-group">
             <button class="btn btn-default" click.delegate="context.cancel($event)"     if.one-way="context.hasCancel">Kembali</button>
             <button class="btn btn-primary" click.delegate="context.edit($event)"       if.one-way="context.hasEdit">Ubah</button>
+            <button class="btn btn-success" click.delegate="context.approve($event)"    if.one-way="context.hasApprove">Approve</button>
+            <button class="btn btn-danger"  click.delegate="context.reject($event)"     if.one-way="context.hasReject">Reject</button>
             <button class="btn btn-success" click.delegate="context.save($event)"       if.one-way="context.hasSave">Simpan</button>
             <button class="btn btn-danger"  click.delegate="context.delete($event)"     if.one-way="context.hasDelete">Hapus</button>
+        </div>
+
+        <div class="alert alert-danger" if.bind="data.ReasonRejected">
+            <strong>Ditolak<span if.bind="data.RejectedStage || data.RejectedBy"> oleh ${data.RejectedStage || data.RejectedBy}</span>:</strong> ${data.ReasonRejected}
         </div>
 
         <au-textbox 

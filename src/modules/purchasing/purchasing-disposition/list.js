@@ -1,8 +1,10 @@
-import {inject} from 'aurelia-framework';
-import {Service} from "./service";
-import {Router} from 'aurelia-router';
+import { inject } from 'aurelia-framework';
+import { Service } from "./service";
+import { Router } from 'aurelia-router';
 import moment from 'moment';
+import numeral from 'numeral';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { formatDispositionStatus, formatDispositionRow, formatUniqueEpoHtml } from '../shared/disposition-approval-helper';
 
 @inject(Router, Service)
 export class List {
@@ -26,9 +28,22 @@ export class List {
                 return moment(value).format("DD MMM YYYY");
             }
         },
+        {
+            field: "Amount", title: "Nominal Disposisi", sortable: false, formatter: function (value, data, index) {
+                return numeral(value || 0).format("0,000.00");
+            }
+        },
         { field: "externalPurchaseOrderNo", title: "Nomor External Purchase Order", sortable: false },
-        
+        {
+            field: "ApprovalStatus", title: "Status", sortable: false, formatter: function (value, data, index) {
+                return formatDispositionStatus(data);
+            }
+        },
     ];
+
+    rowFormatter(data, index) {
+        return formatDispositionRow(data);
+    }
 
     loader = (info) => {
         var order = {};
@@ -44,14 +59,7 @@ export class List {
         return this.service.search(arg)
             .then(result => {
                 for (var _data of result.data) {
-                    
-                    var EPONo = _data.Items.map(function (item) {
-                        return `<li>${item.EPONo}</li>`;
-                    });
-                    var uniqueArray = EPONo.filter(function(item, pos) {
-                        return EPONo.indexOf(item) == pos;
-                    })
-                    _data.externalPurchaseOrderNo = `<ul>${uniqueArray.join()}</ul>`;
+                    _data.externalPurchaseOrderNo = formatUniqueEpoHtml(_data.Items);
                 }
                 return {
                     total: result.info.total,
