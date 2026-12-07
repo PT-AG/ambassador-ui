@@ -45,6 +45,13 @@ export class View {
             this.hasDelete = false;
         }
 
+        const hasPaymentVoucher = Boolean(this.data.DPPVATIsPaid || this.data.dppVATIsPaid)
+            || Boolean(this.data.IsPphPaid || this.data.isPphPaid)
+            || Boolean(this.data.IsCreatedVB || this.data.isCreatedVB);
+        const isTTAfter = (this.data.items || []).some(it =>
+            (it.details || []).some(d => d.deliveryOrder && String(d.deliveryOrder.paymentType || "").toUpperCase() === "T/T AFTER")
+        );
+
         const isRejectedByBudget = !this.data.IsApprovedBudget1
             && this.data.IsApprovedVerification
             && Boolean(this.data.ReasonRejected)
@@ -52,7 +59,7 @@ export class View {
             && !this.data.IsDisposition;
 
         this.hasRebudget = isRejectedByBudget && this.data.BudgetSubmissionDate == null;
-        this.hasCreateDisposition = isRejectedByBudget;
+        this.hasCreateDisposition = isTTAfter && !this.data.IsDisposition && this.data.Position != 9 && !hasPaymentVoucher;
         this.budgetStatusNotice = isRejectedByBudget
             ? (this.data.BudgetStatusLabel || ("DITOLAK ANGGARAN dg alasan: " + this.data.ReasonRejected)) + " — Pilih 'Ajukan Budget Bulan Depan' untuk re-budget atau 'Buat Disposisi' untuk mengalihkan ke Disposisi (T/T AFTER)."
             : "";
