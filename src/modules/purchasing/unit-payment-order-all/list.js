@@ -22,7 +22,9 @@ export class List {
     context = ["Rincian", "Cetak PDF"]
 
     columns = [
-        // { field: "DivisionName", title: "Divisi" },
+        // [Archived 78be6890] DivisionName column was hidden:
+        // // { field: "DivisionName", title: "Divisi" },
+        { field: "DivisionName", title: "Divisi" },
         { field: "SupplierName", title: "Supplier" },
         {
             field: "date", title: "Tanggal Surat Perintah Bayar", formatter: function (value, data, index) {
@@ -65,7 +67,7 @@ export class List {
                     });
                     _data.unitReceiptNoteNo = `<ul>${btuNo.join()}</ul>`;
                     _data.UPONo = _data.no;
-                    _data.DivisionName = _data.division.name;
+                    _data.DivisionName = _data.division ? _data.division.name : "-";
                     _data.SupplierName = _data.supplier.name;
                 }
                 return {

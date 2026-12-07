@@ -1,6 +1,7 @@
 import { inject, bindable, containerless, computedFrom, BindingEngine } from 'aurelia-framework'
 import { Service } from "./service";
 import { Dialog } from "../../../au-components/dialog/dialog";
+import { initDocumentState, downloadDocumentFile, previewDocumentFile } from "../../../utils/document-preview-helper";
 var SupplierLoader = require('../../../loader/supplier-loader');
 var CurrencyLoader = require('../../../loader/currency-loader');
 var IncomeTaxLoader = require('../../../loader/income-tax-loader');
@@ -60,6 +61,7 @@ export class DataForm {
             this.hasCreate = false;
             this.isImport = this.data.import;
         }
+        initDocumentState(this);
         //console.log(this.context);
     }
 
@@ -280,4 +282,12 @@ export class DataForm {
     addItems = (e) => {
         this.data.items.push({ unitReceiptNote: { no: "" } })
     };
+
+    downloadDocument(index) {
+        downloadDocumentFile(this, index);
+    }
+
+    previewDocument(index) {
+        previewDocumentFile(this, index);
+    }
 }

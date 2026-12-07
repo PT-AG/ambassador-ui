@@ -8,7 +8,7 @@ import moment from 'moment';
 export class List {
     info = { page: 1, keyword: '' };
 
-    context = ["Rincian"]
+    context = ["Rincian", "Cetak PDF"];
 
     async activate(params, routeConfig, navigationInstruction) {
         const instruction = navigationInstruction.getAllInstructions()[0];
@@ -21,30 +21,6 @@ export class List {
             const me = this.authService.getTokenPayload();
             this.username = me.username;
         }
-        var filterS = {
-            Manager2: this.username
-        };
-
-        var argS = {
-            filter: JSON.stringify(filterS)
-        };
-
-        var section= await this.serviceCore.searchSection(argS);
-        this.filterSection={};
-        var filter="";
-        if(section.data.length>0){
-            for(var staf of section.data){
-                if(filter=="")
-                    filter=`ApprovedStaffBy=="${staf.Name}"`;
-                else
-                    filter+=`|| ApprovedStaffBy=="${staf.Name}"`;
-            }
-            this.filterSection[`${filter}`]=true
-        }
-        else{
-            this.filterSection[`ApprovedStaffBy=="null"`]=true;
-        }
-        
     }
 
     columns = [
@@ -60,9 +36,12 @@ export class List {
 
     loader = (info) => {
         var order = {};
-       this.filterSection["IsApprovedKasie==true"]=true;
-        this.filterSection["IsApprovedKabag==false"]=true;
-        this.filterSection["kabag"]=true;
+        this.filterSection = {};
+        this.filterSection["verification"] = true;
+        this.filterSection["IsApprovedVerification==true"] = true;
+        this.filterSection["IsApprovedBudget1==false"] = true;
+        this.filterSection["IsPosted==true"] = true;
+        this.filterSection["Position==4"] = true;
 
         if (info.sort)
             order[info.sort] = info.order;
@@ -70,7 +49,7 @@ export class List {
             page: parseInt(info.offset / info.limit, 10) + 1,
             size: info.limit,
             keyword: info.search,
-            select: ["date", "no", "supplier.name", "division.name", "items.unitReceiptNote.no", "items.unitReceiptNote.deliveryOrder.no", "items.unitReceiptNote.items.PriceTotal", "isPosted", "isApprovedKasie", "isApprovedKabag"],
+            select: ["date", "no", "supplier.name", "division.name", "items.unitReceiptNote.no", "items.unitReceiptNote.deliveryOrder.no", "items.unitReceiptNote.items.PriceTotal", "isPosted", "isApprovedKasie", "isApprovedKabag", "IsApprovedVerification", "IsApprovedBudget1", "position"],
             filter: JSON.stringify(this.filterSection),
             order: order
         }
@@ -106,6 +85,9 @@ export class List {
         switch (arg.name) {
             case "Rincian":
                 this.router.navigateToRoute('view', { id: data.Id || data._id });
+                break;
+            case "Cetak PDF":
+                this.service.getPdfById(data._id || data.Id);
                 break;
         }
     }

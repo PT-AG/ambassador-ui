@@ -30,7 +30,9 @@ export class List {
                 return ""
             }
         },
-        // { field: "DivisionName", title: "Divisi" },
+        // [Archived 78be6890] DivisionName column was hidden:
+        // // { field: "DivisionName", title: "Divisi" },
+        { field: "DivisionName", title: "Divisi" },
         { field: "SupplierName", title: "Supplier" },
         {
             field: "date", title: "Tanggal Surat Perintah Bayar", formatter: function (value, data, index) {

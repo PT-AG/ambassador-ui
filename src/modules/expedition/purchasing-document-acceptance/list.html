@@ -38,7 +38,7 @@
         if.bind = "!code"
         context.bind="context"
         context-click.delegate="contextClickCallback($event)">
-        <div slot="toolbar" class="btn-group">
+        <div slot="toolbar" class="btn-group" if.bind="activeRole.key !== 'VERIFICATION'">
             <button class="btn btn-success" click.delegate="create()">Buat</button>
         </div>
     </au-table>
@@ -51,7 +51,7 @@
         page-size="25"
         context.bind="context"
         context-click.delegate="contextClickCallback($event)">
-        <div slot="toolbar" class="btn-group">
+        <div slot="toolbar" class="btn-group" if.bind="activeRole.key !== 'VERIFICATION'">
             <button class="btn btn-success" click.delegate="create()">Buat</button>
         </div>
     </au-table>
@@ -63,7 +63,7 @@
         page-size="25"
         context.bind="context"
         context-click.delegate="contextClickCallback($event)">
-        <div slot="toolbar" class="btn-group">
+        <div slot="toolbar" class="btn-group" if.bind="activeRole.key !== 'VERIFICATION'">
             <button class="btn btn-success" click.delegate="create()">Buat</button>
         </div>
     </au-table> -->

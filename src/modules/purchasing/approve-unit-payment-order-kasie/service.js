@@ -26,6 +26,11 @@ export class Service extends RestService {
         return super.post(`${serviceUri}/approve-kasie/${id}`, {});
     }
 
+    getPdfById(id) {
+        var endpoint = `${serviceUri}/${id}`;
+        return super.getPdf(endpoint);
+    }
+
     getDefaultVat(info){
         var config = Container.instance.get(Config);
         var _endpoint = config.getEndpoint("core");

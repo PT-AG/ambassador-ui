@@ -40,12 +40,13 @@ export class Create {
         var date = moment(this.data.date);
         var dueDate = moment(this.data.dueDate);
 
-        this.data.division = {
-            _id: "0",
-            code: "-",
-            name: "-",
-            Name: "-"
-        };
+        // [Archived S15/07-25/multi-division SPB] Dummy division fallback when Division dropdown was removed:
+        // this.data.division = {
+        //     _id: "0",
+        //     code: "-",
+        //     name: "-",
+        //     Name: "-"
+        // };
 
         if (this.data.date && this.data.dueDate && dueDate.isBefore(date, 'day')) {
             this.showLateReasonDialog = true; 

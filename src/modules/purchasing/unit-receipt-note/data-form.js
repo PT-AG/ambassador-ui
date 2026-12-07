@@ -67,11 +67,14 @@ export class DataForm {
 
     @computedFrom("data.supplier", "data.unit")
     get filter() {
+        // [Archived 21bb13d6] unitId forced empty to bypass unit filter:
+        // var filter = {
+        //     supplierId: this.data.supplierId,
+        //     unitId: "" // <-- paksa kosong biar bypass filter unit di backend
+        // };
         var filter = {
-            // "supplierId": this.data.supplierId,
-            // "unitId": this.data.unitId
-            supplierId: this.data.supplierId,
-            unitId: "" // <-- paksa kosong biar bypass filter unit di backend
+            "supplierId": this.data.supplierId,
+            "unitId": this.data.unitId
         };
         return filter;
     }
@@ -180,42 +183,58 @@ export class DataForm {
                 }
             }
             await Promise.all(getEPO).then(result => {
+                // [Archived af6909d6] unit item filtering was disabled:
+                // this.data.items = _items;
                 var filteredItems = [];
                 var selectedUnitId = this.data.unit ? (this.data.unit.Id || this.data.unit._id) : null;
                 var selectedUnitCode = this.data.unit ? (this.data.unit.code || this.data.unit.Code) : null;
                 var selectedUnitName = this.data.unit ? (this.data.unit.name || this.data.unit.Name) : null;
 
                 for (var item of _items) {
-                     var same = result.find(a => (a.Id || a._id) == item.epoId);
-                //     var isSameUnit = true;
-                     if (same) {
+                    var same = result.find(a => (a.Id || a._id) == item.epoId);
+                    var isSameUnit = true;
+                    var matchedUnit = null;
+
+                    if (same) {
                         item.epoNo = same.no;
                         item.incomeTaxBy = same.incomeTaxBy;
 
-                //         if (same.items && same.items.length > 0) {
-                //             var epoPoItem = same.items.find(i => (i.poId && i.poId == item.purchaseOrderId) || (i.details && i.details.some(d => d.poItemId == item.poItemId)));
-                //             if (epoPoItem && epoPoItem.unit) {
-                //                 var u = epoPoItem.unit;
-                //                 var uId = u.Id || u._id;
-                //                 var uCode = u.code || u.Code;
-                //                 var uName = u.name || u.Name;
+                        if (same.items && same.items.length > 0) {
+                            var epoPoItem = same.items.find(i => (i.poId && i.poId == item.purchaseOrderId) || (i.details && i.details.some(d => d.poItemId == item.poItemId)));
+                            if (epoPoItem && epoPoItem.unit) {
+                                matchedUnit = epoPoItem.unit;
+                            }
+                        }
+                    }
 
-                //                 if (selectedUnitId && uId && uId != 0 && uId != "0") {
-                //                     isSameUnit = selectedUnitId.toString() === uId.toString();
-                //                 } else if (selectedUnitName && uName && uName != "-") {
-                //                     isSameUnit = selectedUnitName.toString().toLowerCase() === uName.toString().toLowerCase();
-                //                 } else if (selectedUnitCode && uCode && uCode != "-") {
-                //                     isSameUnit = selectedUnitCode.toString().toLowerCase() === uCode.toString().toLowerCase();
-                //                 }
-                //             }
-                //         }
-                //     }
+                    // Fallback ke unit PR jika unit di EPO merupakan dummy ("0" / "-") dari data lama:
+                    var prUnit = item.purchaseOrder && item.purchaseOrder.purchaseRequest ? (item.purchaseOrder.purchaseRequest.unit || item.purchaseOrder.purchaseRequest.Unit) : null;
+                    var u = matchedUnit;
+                    var uId = u ? (u.Id || u._id) : null;
+                    var uCode = u ? (u.code || u.Code) : null;
+                    var uName = u ? (u.name || u.Name) : null;
+                    if ((!uId || uId == 0 || uId == "0") && (!uName || uName == "-") && (!uCode || uCode == "-") && prUnit) {
+                        u = prUnit;
+                        uId = u.Id || u._id;
+                        uCode = u.code || u.Code;
+                        uName = u.name || u.Name;
+                    }
 
-                //     if (isSameUnit) {
-                        //filteredItems.push(item);
+                    if (u) {
+                        if (selectedUnitId && uId && uId != 0 && uId != "0") {
+                            isSameUnit = selectedUnitId.toString() === uId.toString();
+                        } else if (selectedUnitName && uName && uName != "-") {
+                            isSameUnit = selectedUnitName.toString().toLowerCase() === uName.toString().toLowerCase();
+                        } else if (selectedUnitCode && uCode && uCode != "-") {
+                            isSameUnit = selectedUnitCode.toString().toLowerCase() === uCode.toString().toLowerCase();
+                        }
+                    }
+
+                    if (isSameUnit) {
+                        filteredItems.push(item);
                     }
                 }
-                this.data.items = _items;
+                this.data.items = filteredItems;
                 console.log(this.data.items);
             });
 
