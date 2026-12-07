@@ -55,6 +55,20 @@
               value.bind="data.currency.code"
               options.bind="controlOptions">
           </au-textbox>
+
+          <au-textbox
+              label="Keterangan"
+              read-only="true"
+              value.bind="data.remark"
+              options.bind="controlOptions">
+          </au-textbox>
+
+          <au-textbox
+              label="Nama Staff Pembelian"
+              read-only="true"
+              value.bind="data.CreatedBy"
+              options.bind="controlOptions">
+          </au-textbox>
   
           <au-collection
               items.bind="items" 
