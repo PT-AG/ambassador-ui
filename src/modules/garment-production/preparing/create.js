@@ -9,6 +9,7 @@ export class Create {
     hasCancel = true;
     hasSave = true;
     isCreate = true;
+    isLoadingUEN = false;
 
     constructor(router, service) {
         this.router = router;
@@ -37,6 +38,17 @@ export class Create {
         if (this.isSaving) {
             return;
         }
+        if (this.isLoadingUEN) {
+            alert("Data UEN & Buyer masih dimuat, mohon tunggu sebentar.");
+            return;
+        }
+        if (this.data.UENId && (!this.data.Buyer || !this.data.Buyer.Code)) {
+            const buyerError = "Buyer tidak boleh kosong. Pastikan data PR atau Cost Calculation untuk RO ini memiliki Buyer.";
+            this.error = Object.assign({}, this.error, { Buyer: buyerError });
+            alert(buyerError);
+            return;
+        }
+        this.error = {};
         this.isSaving = true;
         this.hasSave = false;
         if(this.data.Unit && !this.data.Unit.Id){this.data.Unit.Id=0;}
@@ -56,6 +68,8 @@ export class Create {
                 this.error = e;
                 if (typeof (this.error) == "string") {
                     alert(this.error);
+                } else if (this.error && this.error.Buyer) {
+                    alert(this.error.Buyer);
                 } else {
                     alert("Missing Some Data");
                 }
