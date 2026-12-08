@@ -24,6 +24,11 @@ export class Service extends RestService {
         return super.list(endpoint, info);
     }
 
+    getById(id) {
+        var endpoint = `${uri}/verified/${id}`;
+        return super.get(endpoint);
+    }
+
     sendToPurchasing(data) {
         let endpoint = `${uri}/send-to-internal-note/${data.Id}`;
         return super.put(endpoint, data);
