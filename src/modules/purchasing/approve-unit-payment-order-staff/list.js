@@ -8,7 +8,7 @@ import moment from 'moment';
 export class List {
     info = { page: 1, keyword: '' };
 
-    context = ["Rincian"];
+    context = ["Rincian", "Cetak PDF"];
 
     async activate(params, routeConfig, navigationInstruction) {
         const instruction = navigationInstruction.getAllInstructions()[0];
@@ -108,6 +108,9 @@ export class List {
         switch (arg.name) {
             case "Rincian":
                 this.router.navigateToRoute('view', { id: data.Id || data._id });
+                break;
+            case "Cetak PDF":
+                this.service.getPdfById(data._id || data.Id);
                 break;
         }
     }

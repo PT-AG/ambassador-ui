@@ -74,10 +74,12 @@ export class Create {
     @bindable supplier;
 
     async activate(params) {
-        params.role.position = parseInt(params.role.position);
-        params.role.hasPermission = true;
-        params.role.positionAutocomplete = parseInt(params.role.positionAutocomplete);
-        this.activeRole = params.role;
+        if (params && params.role && params.role.key === 'CASHIER') {
+            params.role.position = parseInt(params.role.position);
+            params.role.hasPermission = true;
+            params.role.positionAutocomplete = parseInt(params.role.positionAutocomplete);
+            this.activeRole = params.role;
+        }
     }
 
     constructor(router, service, purchasingDispositionExpeditionService, permissionHelper) {
@@ -95,8 +97,7 @@ export class Create {
     }
 
     initPermission() {
-        // this.roles = [VERIFICATION, CASHIER, ACCOUNTING];
-        this.roles = [VERIFICATION, CASHIER];
+        this.roles = [CASHIER];
         this.accessCount = 0;
 
         for (let i = this.roles.length - 1; i >= 0; i--) {
@@ -204,6 +205,11 @@ export class Create {
     }
 
     saveCallback(event) {
+        if (!this.activeRole || this.activeRole.key !== 'CASHIER') {
+            alert('Pembuatan penerimaan untuk Verifikasi sudah dinonaktifkan. Hanya Kasir yang diperbolehkan.');
+            return;
+        }
+
         /*
             let data = {
                 ReceiptDate: this.receiptDate,

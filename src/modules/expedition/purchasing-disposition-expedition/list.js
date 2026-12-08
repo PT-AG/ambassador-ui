@@ -1,11 +1,12 @@
 import { inject } from 'aurelia-framework';
-import { Service } from "./service";
+import { Service, PurchasingService } from "./service";
 import { Router } from 'aurelia-router';
 import moment from 'moment';
 import numeral from 'numeral';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { formatDispositionStatus, formatDispositionRow } from '../../purchasing/shared/disposition-approval-helper';
 
-@inject(Router, Service)
+@inject(Router, Service, PurchasingService)
 export class List {
     context = ["Rincian"];
     columns = [
@@ -36,6 +37,8 @@ export class List {
             align: 'right'
         },
         { field: "currency.code", title: "Mata Uang" },
+        { field: "approvalStatus", title: "Keterangan", sortable: false },
+        { field: "CreatedBy", title: "Nama Staff Pembelian" },
     ];
 
     loader = (info) => {
@@ -52,16 +55,47 @@ export class List {
         };
 
         return this.service.search(arg)
-            .then(result => {
+            .then(async result => {
+                const rows = result.data || [];
+                const idSet = {};
+                for (const row of rows) {
+                    if (row.dispositionId && Number(row.dispositionId) > 0) {
+                        idSet[row.dispositionId] = true;
+                    }
+                }
+                const uniqueIds = Object.keys(idSet);
+                const dispMap = {};
+                await Promise.all(uniqueIds.map(id =>
+                    this.purchasingService.getPDNo(id)
+                        .then(disp => { dispMap[id] = disp; })
+                        .catch(() => { dispMap[id] = null; })
+                ));
+                for (const row of rows) {
+                    const disp = dispMap[row.dispositionId];
+                    if (disp) {
+                        row.IsApprovedDirector = disp.IsApprovedDirector;
+                        row.ReasonRejected = disp.ReasonRejected;
+                        row.RejectedBy = disp.RejectedBy;
+                        row.RejectedStage = disp.RejectedStage;
+                        row.approvalStatus = formatDispositionStatus(disp);
+                    } else {
+                        row.approvalStatus = '-';
+                    }
+                }
                 return {
                     total: result.info.total,
-                    data: result.data
-                }
+                    data: rows
+                };
             });
     }
 
-    constructor(router, service) {
+    rowFormatter(data, index) {
+        return formatDispositionRow(data);
+    }
+
+    constructor(router, service, purchasingService) {
         this.service = service;
+        this.purchasingService = purchasingService;
         this.router = router;
     }
 

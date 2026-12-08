@@ -22,8 +22,13 @@ export class Service extends RestService {
         return super.get(endpoint);
     }
 
-    approveKabag(id) {
-        return super.post(`${serviceUri}/approve-kabag/${id}`, {});
+    approveVerification(id) {
+        return super.post(`${serviceUri}/approve-verification/${id}`, {});
+    }
+
+    getPdfById(id) {
+        var endpoint = `${serviceUri}/${id}`;
+        return super.getPdf(endpoint);
     }
 
     getDefaultVat(info){

@@ -39,8 +39,13 @@ export class PurchaseOrderItem {
       }
 
     }
-    this.filter={
-      "IsPosted":false
+    // [Archived S15/07-25/multi-unit] filter previously omitted UnitName:
+    // this.filter = {
+    //   "IsPosted": false
+    // };
+    this.filter = {
+      "UnitName": this.context.context.options.unitCode,
+      "IsPosted": false
     };
   }
 

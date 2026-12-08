@@ -7,7 +7,6 @@ import { Service } from "./service";
 import PurchasingDocumentExpeditionService from "../shared/purchasing-document-expedition-service";
 import { PermissionHelper } from "../../../utils/permission-helper";
 import {
-  VERIFICATION,
   CASHIER,
   ACCOUNTING,
 } from "./permission-constant";
@@ -126,7 +125,7 @@ export class Create {
   }
 
   initPermission() {
-    this.roles = [VERIFICATION, CASHIER, ACCOUNTING];
+    this.roles = [CASHIER, ACCOUNTING];
     this.accessCount = 0;
 
     for (let i = this.roles.length - 1; i >= 0; i--) {

@@ -26,7 +26,12 @@ export class UnitPaymentOrderItem {
         this.isShowing = true;
       }
     }
+    // [Archived S14/06-26 multi-division] DivisionId omitted from URN filter:
+    // this.filter = {
+    //         SupplierId: this.filterUPO.SupplierId , ...
+    //     }
     this.filter = {
+            DivisionId: this.filterUPO.DivisionId,
             SupplierId: this.filterUPO.SupplierId ,
             CategoryId: this.filterUPO.CategoryId,
             PaymentMethod: this.filterUPO.PaymentMethod,

@@ -77,9 +77,9 @@ export class View {
     approve(event) {
         if (!confirm("Yakin ingin menyetujui SPB ini?")) return;
 
-        this.service.approveKabag(this.id)
+        this.service.approveBudget(this.id)
             .then(() => {
-                alert("SPB berhasil di-approve Kabag.");
+                alert("SPB berhasil di-approve Anggaran.");
                 this.router.navigateToRoute("list");
             })
             .catch(err => {

@@ -4,6 +4,7 @@ import XLSX from 'xlsx';
 var SupplierLoader = require('../../../loader/supplier-loader');
 var CurrencyLoader = require('../../../loader/currency-in-garment-currency-loader');
 var IncomeTaxLoader = require('../../../loader/income-tax-loader');
+var DivisionLoader = require('../../../loader/division-loader');
 var CategoryLoader = require('../../../loader/category-loader');
 var VatTaxLoader = require('../../../loader/vat-tax-loader');
 var PurchasingSectionLoader= require('../../../loader/purchasing-section-loader');
@@ -19,6 +20,7 @@ export class DataForm {
     @bindable selectedCurrency;
     @bindable selectedIncomeTax;
     @bindable selectedVatTax;
+    @bindable selectedDivision;
     @bindable selectedCategory;
     @bindable isImport = false;
     @bindable ApprovedStaffBy;
@@ -81,9 +83,12 @@ export class DataForm {
         return (this.data._id || '').toString() != '';
     }
 
-    @computedFrom("data.supplier", "data.category", "data.paymentMethod", "data.currency", "data.useIncomeTax", "data.incomeTax", "data.useVat", "data.incomeTaxBy")
+    // [Archived S14/06-26 multi-division] DivisionId excluded from filter:
+    // @computedFrom("data.supplier", "data.category", "data.paymentMethod", "data.currency", "data.useIncomeTax", "data.incomeTax", "data.useVat", "data.incomeTaxBy")
+    @computedFrom("data.division", "data.supplier", "data.category", "data.paymentMethod", "data.currency", "data.useIncomeTax", "data.incomeTax", "data.useVat", "data.incomeTaxBy")
     get filter() {
         var filter = {
+            DivisionId: this.data.division ? (this.data.division._id || this.data.division.Id) : this.data.division,
             SupplierId: this.data.supplier ? this.data.supplier._id : this.data.supplier,
             CategoryId: this.data.category ? this.data.category._id : this.data.category,
             PaymentMethod: this.data.paymentMethod,
@@ -95,6 +100,22 @@ export class DataForm {
             CategoryCode: this.data.category ? this.data.category.code : this.data.category,
         }
         return filter;
+    }
+
+    selectedDivisionChanged(newValue, oldValue) {
+        var _selectedDivision = newValue;
+        var shouldReset = this.data && this.data.division !== newValue && !this.readOnly && !this.isEdit;
+        if (_selectedDivision && (_selectedDivision.Id || _selectedDivision._id)) {
+            this.data.division = _selectedDivision;
+            this.data.divisionId = _selectedDivision.Id || _selectedDivision._id || "";
+            this.data.division._id = this.data.divisionId;
+        } else {
+            this.data.division = null;
+            this.data.divisionId = "";
+        }
+        if (shouldReset) {
+            this.resetErrorItems();
+        }
     }
 
     selectedSupplierChanged(newValue) {
@@ -238,6 +259,11 @@ export class DataForm {
         }
     }
 
+    divisionView = (division) => {
+        if (!division) return "";
+        return division.name || division.Name || "";
+    }
+
     supplierView = (supplier) => {
         return `${supplier.code} - ${supplier.name}`
     }
@@ -257,6 +283,10 @@ export class DataForm {
     vatTaxView = (vatTax) => {
         return vatTax.rate ? `${vatTax.rate}` : `${vatTax.Rate}`;
       }
+
+    get divisionLoader() {
+        return DivisionLoader;
+    }
 
     get supplierLoader() {
         return SupplierLoader;

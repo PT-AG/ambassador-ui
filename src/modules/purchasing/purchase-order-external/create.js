@@ -33,18 +33,19 @@ export class Create {
     }
 
     save(event) {
-        this.data.unit = {
-            _id: "0",
-            code: "-",
-            name: "-",
-            Name: "-"
-        };
-        this.data.division = {
-            _id: "0",
-            code: "-",
-            name: "-",
-            Name: "-"
-        };
+        // [Archived S15/07-25/multi-unit] Dummy unit & division fallback when Unit dropdown was removed:
+        // this.data.unit = {
+        //     _id: "0",
+        //     code: "-",
+        //     name: "-",
+        //     Name: "-"
+        // };
+        // this.data.division = {
+        //     _id: "0",
+        //     code: "-",
+        //     name: "-",
+        //     Name: "-"
+        // };
 
         if(this.data.items){
             for(var item of this.data.items){
@@ -61,6 +62,7 @@ export class Create {
                             delete detail.Id;
                         }
                     }
+                item.unit = this.data.unit;
             }
         }
 

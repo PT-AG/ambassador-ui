@@ -2,6 +2,7 @@ import { inject, bindable, containerless, computedFrom, BindingEngine } from 'au
 import { Service } from "./service";
 var SupplierLoader = require('../../../loader/supplier-loader');
 var CurrencyLoader = require('../../../loader/currency-loader');
+var UnitLoader = require('../../../loader/unit-loader');
 
 var IncomeTaxLoader = require('../../../loader/income-tax-loader');
 var VatTaxLoader = require('../../../loader/vat-tax-loader');
@@ -17,6 +18,7 @@ export class DataForm {
   @bindable selectedCurrency;
   @bindable selectedIncomeTax;
   @bindable selectedVatTax;
+  @bindable selectedUnit;
   @bindable options = { useVat: false };
 
   IncomeTaxByOptions = ["Supplier", "AG"];
@@ -47,6 +49,10 @@ export class DataForm {
     if (this.data.supplier) {
       this.selectedSupplier = this.data.supplier;
     }
+    if (this.data.unit) {
+      this.selectedUnit = this.data.unit;
+      this.options.unitCode = this.data.unit.name || this.data.unit.Name || "";
+    }
     if (this.data.currency) {
       this.selectedCurrency = this.data.currency;
       this.data.currencyRate = this.data.currency.rate;
@@ -71,9 +77,41 @@ export class DataForm {
 
   selectedSupplierChanged(newValue) {
     var _selectedSupplier = newValue;
-    if (_selectedSupplier._id) {
+    if (_selectedSupplier && (_selectedSupplier._id || _selectedSupplier.Id)) {
       this.data.supplier = _selectedSupplier;
-      this.data.supplierId = _selectedSupplier._id ? _selectedSupplier._id : "";
+      this.data.supplierId = _selectedSupplier._id || _selectedSupplier.Id || "";
+    }
+  }
+
+  selectedUnitChanged(newValue) {
+    var _selectedUnit = newValue;
+    if (this.data.unit && this.data.unit != newValue) {
+      if (this.data && this.data.items && this.data.items.length > 0) {
+        this.data.items.splice(0);
+      }
+    }
+    if (_selectedUnit && (_selectedUnit.Id || _selectedUnit._id)) {
+      var unitId = _selectedUnit.Id || _selectedUnit._id;
+      var division = _selectedUnit.Division || _selectedUnit.division;
+      this.data.unit = _selectedUnit;
+      this.data.unit._id = unitId;
+      this.data.unit.name = _selectedUnit.Name || _selectedUnit.name;
+      this.data.unit.code = _selectedUnit.Code || _selectedUnit.code;
+      this.data.unitId = unitId || "";
+      this.options.unitCode = this.data.unit.name || "";
+      if (division) {
+        var divId = division.Id || division._id;
+        this.data.division = division;
+        this.data.unit.division = division;
+        this.data.unit.division._id = divId;
+        this.data.unit.division.name = division.Name || division.name;
+        this.data.unit.division.code = division.Code || division.code;
+      }
+    } else {
+      this.data.unit = null;
+      this.data.unitId = "";
+      this.data.division = null;
+      this.options.unitCode = "";
     }
   }
 
@@ -249,6 +287,10 @@ export class DataForm {
     return VatTaxLoader;
   }
 
+  get unitLoader() {
+    return UnitLoader;
+  }
+
 
   get addItems() {
     return (event) => {
@@ -258,6 +300,17 @@ export class DataForm {
 
   supplierView = (supplier) => {
     return `${supplier.code} - ${supplier.name}`
+  }
+
+  unitView = (unit) => {
+    if (!unit) return "";
+    if (unit.division) {
+      return `${unit.division.name || unit.division.Name || ""} - ${unit.name || unit.Name || ""}`;
+    }
+    if (unit.Division) {
+      return `${unit.Division.Name || unit.Division.name || ""} - ${unit.Name || unit.name || ""}`;
+    }
+    return unit.name || unit.Name || "";
   }
 
   currencyView = (currency) => {

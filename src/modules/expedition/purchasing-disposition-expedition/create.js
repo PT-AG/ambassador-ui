@@ -19,7 +19,7 @@ export class Create {
         saveText: 'Simpan',
     };
     collection = {
-        columns: ['No Disposisi', 'Tanggal Disposisi', 'Tanggal Jatuh Tempo', 'Supplier', 'PPH', 'PPN', 'Total Bayar', 'Mata Uang'],
+        columns: ['No Disposisi', 'Tanggal Disposisi', 'Tanggal Jatuh Tempo', 'Supplier', 'PPH', 'PPN', 'Total Bayar', 'Mata Uang', 'Keterangan'],
         onAdd: function () {
             this.data.PurchaseDisposition.push({});
         }.bind(this)
@@ -78,6 +78,7 @@ export class Create {
                 vatValue: data.vatValue,
                 dpp: data.dpp,
                 payToSupplier: data.payToSupplier,
+                remark: data.remark,
                 items: data.items,
 
             };
