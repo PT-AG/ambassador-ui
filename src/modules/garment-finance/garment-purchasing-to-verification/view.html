@@ -1,0 +1,106 @@
+<template>
+    <au-input-form title="Rincian Penyerahan Dokumen Pembelian Garment">
+        <au-textbox
+            label="No. Nota Intern"
+            read-only="true"
+            value.bind="data.InternalNoteNo"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-datepicker
+            label="Tanggal Nota Intern"
+            read-only="true"
+            value.bind="data.InternalNoteDate"
+            options.bind="controlOptions">
+        </au-datepicker>
+
+        <au-datepicker
+            label="Tanggal Jatuh Tempo"
+            read-only="true"
+            value.bind="data.InternalNoteDueDate"
+            options.bind="controlOptions">
+        </au-datepicker>
+
+        <au-textbox
+            label="Supplier"
+            read-only="true"
+            value.bind="data.SupplierName"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Mata Uang"
+            read-only="true"
+            value.bind="data.CurrencyCode"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="DPP"
+            read-only="true"
+            value.bind="amountDppText"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="PPN"
+            read-only="true"
+            value.bind="vatText"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="PPh"
+            read-only="true"
+            value.bind="incomeTaxText"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Koreksi"
+            read-only="true"
+            value.bind="correctionAmountText"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Total Bayar"
+            read-only="true"
+            value.bind="amountText"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Keterangan"
+            read-only="true"
+            value.bind="data.Remark"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Status"
+            read-only="true"
+            value.bind="data.Status"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <table class="table table-bordered table-hover" if.bind="items && items.length > 0">
+            <thead>
+                <tr>
+                    <th repeat.for="col of columns">${col}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr repeat.for="item of items">
+                    <td>${item.invoiceNo}</td>
+                    <td>${item.doNo}</td>
+                    <td>${item.ePONo}</td>
+                    <td>${item.productName}</td>
+                    <td class="text-right">${item.quantity}</td>
+                    <td>${item.uomUnit}</td>
+                    <td class="text-right">${item.priceTotal}</td>
+                </tr>
+            </tbody>
+        </table>
+    </au-input-form>
+</template>

@@ -3,10 +3,11 @@ import { Service } from './service';
 import { Router } from 'aurelia-router';
 import moment from 'moment';
 import numeral from 'numeral';
+import { Base64Helper } from '../../../utils/base-64-coded-helper';
 
 @inject(Router, Service)
 export class List {
-    context = ['Hapus'];
+    context = ['Rincian'];
 
     columns = [
         { field: 'InternalNoteNo', title: 'No. Nota Intern' },
@@ -72,21 +73,11 @@ export class List {
         let arg = event.detail;
         let data = arg.data;
         switch (arg.name) {
-            case "Hapus":
-                var r = confirm("Apakah Anda yakin akan menghapus data ini?");
-                if(r == true) {
-                    this.service.sendToPurchasing(data)
-                    .then(result => {
-                        alert("Data berhasil dibuat");
-                        this.tableList.refresh();
-                    })
-                    .catch(e => {
-                        alert("Terjadi kesalahan!");
-                        this.error = e;
-                    });
-                }
-                
+            case 'Rincian': {
+                const encoded = Base64Helper.encode(data.Id);
+                this.router.navigateToRoute('view', { id: encoded });
                 break;
+            }
         }
     }
 }
