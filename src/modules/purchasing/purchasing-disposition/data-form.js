@@ -55,6 +55,9 @@ export class DataForm {
         this.data = this.context.data || {};
         this.error = this.context.error || {};
         this.data.Items = Array.isArray(this.data.Items) ? this.data.Items : [];
+        this.data.DocumentsFile = Array.isArray(this.data.DocumentsFile) ? this.data.DocumentsFile : [];
+        this.data.DocumentsFileName = Array.isArray(this.data.DocumentsFileName) ? this.data.DocumentsFileName : [];
+        this.documentsPathTemp = Array.isArray(this.data.DocumentsPath) ? [...this.data.DocumentsPath] : [];
         this.data.IncomeTaxBy=this.data.IncomeTaxBy||"";
         this.previewWidth = 60;
         this.previewHeight = 600;
@@ -433,6 +436,12 @@ export class DataForm {
                     this.data.DocumentsFileName[index] = "";
                     alert("Maximum Document Size is 50 MB")
                 } else {
+                    if (!Array.isArray(this.data.DocumentsFile)) {
+                        this.data.DocumentsFile = [];
+                    }
+                    if (!Array.isArray(this.data.DocumentsFileName)) {
+                        this.data.DocumentsFileName = [];
+                    }
                     this.data.DocumentsFile[index] = base64Document;
                     this.data.DocumentsFileName[index] = documentInput.value.replace(/^.*[\\\/]/, '');
                     
