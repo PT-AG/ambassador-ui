@@ -3,7 +3,9 @@ import { Router } from "aurelia-router";
 import { activationStrategy } from "aurelia-router";
 import moment from "moment";
 import numeral from "numeral";
+import { Dialog } from "../../../components/dialog/dialog";
 import { Service } from "./service";
+import { UnitPaymentOrderDetail } from "./dialog-template/unit-payment-order-detail";
 import PurchasingDocumentExpeditionService from "../shared/purchasing-document-expedition-service";
 import { PermissionHelper } from "../../../utils/permission-helper";
 import {
@@ -14,8 +16,9 @@ const UnitPaymentOrderLoader = require("../../../loader/unit-payment-order-loade
 const SupplierLoader = require("../../../loader/supplier-loader");
 const DivisionLoader = require("../../../loader/division-loader");
 
-@inject(Router, Service, PurchasingDocumentExpeditionService, PermissionHelper)
+@inject(Router, Service, PurchasingDocumentExpeditionService, PermissionHelper, Dialog)
 export class Create {
+  context = ["Rincian"];
   columns2 = [
     { field: "selected", checkbox: true, sortable: false },
     {
@@ -45,7 +48,7 @@ export class Create {
     { field: "DivisionName", title: "Divisi" },
     {
       field: "TotalPaid",
-      title: "Total Bayar",
+      title: "Total (DPP + PPN)",
       formatter: function (value, data, index) {
         return numeral(value).format("0,000.00");
       },
@@ -75,7 +78,7 @@ export class Create {
     { field: "DivisionName", title: "Divisi" },
     {
       field: "TotalPaid",
-      title: "Total Bayar",
+      title: "Total (DPP + PPN)",
       formatter: function (value, data, index) {
         return numeral(value).format("0,000.00");
       },
@@ -108,11 +111,13 @@ export class Create {
     router,
     service,
     purchasingDocumentExpeditionService,
-    permissionHelper
+    permissionHelper,
+    dialog
   ) {
     this.router = router;
     this.service = service;
     this.purchasingDocumentExpeditionService = purchasingDocumentExpeditionService;
+    this.dialog = dialog;
 
     this.selectUPO = ["no"];
     this.selectSupplier = ["code", "name"];
@@ -122,6 +127,13 @@ export class Create {
 
     this.permissions = permissionHelper.getUserPermissions();
     this.initPermission();
+  }
+
+  contextClickCallback(event) {
+    const arg = event && event.detail ? event.detail : {};
+    if (arg.name === "Rincian" && arg.data) {
+      this.dialog.show(UnitPaymentOrderDetail, { expedition: arg.data });
+    }
   }
 
   initPermission() {

@@ -18,4 +18,22 @@ export class Service extends RestService {
         let endpoint = `${serviceUri}/${data.Id}`;
         return super.delete(endpoint, data);
     }
+
+    getExpeditionByIdSilent(id) {
+        return this.endpoint.find(`expedition/purchasing-document-expeditions/${id}`)
+            .then((result) => (result && result.data ? result.data : result));
+    }
+
+    searchUnitPaymentOrderSilent(uponNo) {
+        return this.endpoint.find('unit-payment-orders', {
+            page: 1,
+            size: 1,
+            filter: JSON.stringify({ UPONo: uponNo }),
+        });
+    }
+
+    getUnitPaymentOrderByIdSilent(id) {
+        return this.endpoint.find(`unit-payment-orders/${id}`)
+            .then((result) => (result && result.data ? result.data : result));
+    }
 }

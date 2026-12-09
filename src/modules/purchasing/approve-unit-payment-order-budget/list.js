@@ -41,7 +41,6 @@ export class List {
         this.filterSection["IsApprovedVerification==true"] = true;
         this.filterSection["IsApprovedBudget1==false"] = true;
         this.filterSection["IsPosted==true"] = true;
-        this.filterSection["Position==4"] = true;
 
         if (info.sort)
             order[info.sort] = info.order;

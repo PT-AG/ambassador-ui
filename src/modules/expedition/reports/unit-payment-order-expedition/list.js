@@ -79,7 +79,7 @@ export class List {
                 sortable: true,
                 rowspan: 2
             },
-            { title: 'Kasir', colspan: 3 },
+            { title: 'Kasir', colspan: 5 },
             {
                 field: 'PaymentDifference',
                 title: 'Sisa yang Belum Dibayar',
@@ -120,7 +120,7 @@ export class List {
         },
         {
             field: 'TotalTax',
-            title: 'Total',
+            title: 'Total (DPP + PPN)',
             formatter: function (value, data, index) {
                 return value ? numeral(value).format('0,000.00') : '-';
             },
@@ -156,6 +156,22 @@ export class List {
             title: 'Tgl Terima',
             formatter: function (value, data, index) {
                 return value ? moment(value).format('DD MMM YYYY') : '-';
+            },
+            sortable: true,
+        },
+        {
+            field: 'PaymentSource',
+            title: 'Sumber Bayar',
+            formatter: function (value, data, index) {
+                return value || '-';
+            },
+            sortable: true,
+        },
+        {
+            field: 'DispositionNo',
+            title: 'No. Disposisi',
+            formatter: function (value, data, index) {
+                return value || '-';
             },
             sortable: true,
         },
@@ -203,11 +219,12 @@ export class List {
             { text: 'Bag. Pembelian', value: 1 },
             { text: 'Dikirim ke Bag. Verifikasi', value: 2 },
             { text: 'Bag. Verifikasi', value: 3 },
-            { text: 'Dikirim ke Bag. Keuangan', value: 4 },
+            { text: 'Dikirim ke Bag. Kasir', value: 4 },
             { text: 'Dikirim ke Bag. Accounting', value: 5 },
             { text: 'Dikirim ke Bag. Pembelian', value: 6 },
             { text: 'Bag. Kasir', value: 7 },
-            { text: 'Bag. Keuangan', value: 8 },
+            { text: 'Bag. Accounting', value: 8 },
+            { text: 'Pembayaran Disposisi', value: 9 },
         ];
 
     }
