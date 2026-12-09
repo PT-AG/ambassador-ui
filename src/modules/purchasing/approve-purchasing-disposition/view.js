@@ -6,7 +6,10 @@ import { RejectReason } from "./dialog-template/reject-reason";
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
 
 const stages = {
-    verification: { label: "Verifikasi", done: d => d.IsApprovedVerification, ready: d => true },
+    staff: { label: "Staff", done: d => d.IsApprovedStaff, ready: d => true },
+    manager1: { label: "Manager 1", done: d => d.IsApprovedKasie, ready: d => d.IsApprovedStaff },
+    manager2: { label: "Manager 2", done: d => d.IsApprovedKabag, ready: d => d.IsApprovedKasie },
+    verification: { label: "Verifikasi", done: d => d.IsApprovedVerification, ready: d => d.IsApprovedKabag },
     budget1: { label: "Anggaran", done: d => d.IsApprovedBudget1, ready: d => d.IsApprovedVerification },
     budget2: { label: "Manager Keuangan", done: d => d.IsApprovedBudget2, ready: d => d.IsApprovedBudget1 },
     director: { label: "Direktur Keuangan", done: d => d.IsApprovedDirector, ready: d => d.IsApprovedBudget2 }

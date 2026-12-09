@@ -710,6 +710,51 @@ module.exports = [
         }
     },
     {
+        route: '/purchasing/approve-disposition/staff',
+        name: 'approve-purchasing-disposition-staff',
+        moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+        nav: true,
+        title: 'Approval Disposisi Pembayaran Staff',
+        auth: true,
+        settings: {
+            group: "purchasing",
+            subGroup: "approval",
+            permission: { "E40": 1 },
+            type: "staff",
+            iconClass: 'fa fa-dashboard'
+        }
+    },
+    {
+        route: '/purchasing/approve-disposition/manager1',
+        name: 'approve-purchasing-disposition-manager1',
+        moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+        nav: true,
+        title: 'Approval Disposisi Pembayaran Manager 1',
+        auth: true,
+        settings: {
+            group: "purchasing",
+            subGroup: "approval",
+            permission: { "E40": 1 },
+            type: "manager1",
+            iconClass: 'fa fa-dashboard'
+        }
+    },
+    {
+        route: '/purchasing/approve-disposition/manager2',
+        name: 'approve-purchasing-disposition-manager2',
+        moduleId: './modules/purchasing/approve-purchasing-disposition/index',
+        nav: true,
+        title: 'Approval Disposisi Pembayaran Manager 2',
+        auth: true,
+        settings: {
+            group: "purchasing",
+            subGroup: "approval",
+            permission: { "E41": 1 },
+            type: "manager2",
+            iconClass: 'fa fa-dashboard'
+        }
+    },
+    {
         route: '/purchasing/approve-pr/staff',
         name: 'approve-purchase-request-staff',
         moduleId: './modules/purchasing/purchase-request-approval/index',

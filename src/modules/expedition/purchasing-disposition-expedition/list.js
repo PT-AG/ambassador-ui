@@ -4,7 +4,6 @@ import { Router } from 'aurelia-router';
 import moment from 'moment';
 import numeral from 'numeral';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
-import { formatDispositionStatus, formatDispositionRow } from '../../purchasing/shared/disposition-approval-helper';
 
 @inject(Router, Service, PurchasingService)
 export class List {
@@ -77,7 +76,27 @@ export class List {
                         row.ReasonRejected = disp.ReasonRejected;
                         row.RejectedBy = disp.RejectedBy;
                         row.RejectedStage = disp.RejectedStage;
-                        row.approvalStatus = formatDispositionStatus(disp);
+                        if (disp.ReasonRejected) {
+                            row.approvalStatus = disp.RejectedStage
+                                ? `DITOLAK oleh ${disp.RejectedStage} dengan alasan: ${disp.ReasonRejected}`
+                                : `DITOLAK dengan alasan: ${disp.ReasonRejected}`;
+                        } else if (disp.IsApprovedDirector) {
+                            row.approvalStatus = "SUDAH DISETUJUI DIREKTUR KEUANGAN";
+                        } else if (disp.IsApprovedBudget2) {
+                            row.approvalStatus = "SUDAH DISETUJUI MANAGER KEUANGAN";
+                        } else if (disp.IsApprovedBudget1) {
+                            row.approvalStatus = "SUDAH DISETUJUI ANGGARAN";
+                        } else if (disp.IsApprovedVerification) {
+                            row.approvalStatus = "SUDAH DISETUJUI VERIFIKASI";
+                        } else if (disp.IsApprovedKabag) {
+                            row.approvalStatus = "SUDAH DISETUJUI MANAGER 2";
+                        } else if (disp.IsApprovedKasie) {
+                            row.approvalStatus = "SUDAH DISETUJUI MANAGER 1";
+                        } else if (disp.IsApprovedStaff) {
+                            row.approvalStatus = "SUDAH DISETUJUI STAFF";
+                        } else {
+                            row.approvalStatus = "BELUM DISETUJUI";
+                        }
                     } else {
                         row.approvalStatus = '-';
                     }
@@ -90,7 +109,9 @@ export class List {
     }
 
     rowFormatter(data, index) {
-        return formatDispositionRow(data);
+        if (data && data.ReasonRejected) return { classes: "danger" };
+        if (data && data.IsApprovedDirector) return { classes: "success" };
+        return {};
     }
 
     constructor(router, service, purchasingService) {
