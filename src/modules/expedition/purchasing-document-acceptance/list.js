@@ -4,6 +4,7 @@ import moment from "moment";
 import numeral from "numeral";
 import { Dialog } from "../../../au-components/dialog/dialog";
 import { Service } from "./service";
+import { UnitPaymentOrderDetail } from "./dialog-template/unit-payment-order-detail";
 import PurchasingDocumentExpeditionService from "../shared/purchasing-document-expedition-service";
 import { PermissionHelper } from "../../../utils/permission-helper";
 import {
@@ -20,7 +21,7 @@ import {
   PermissionHelper
 )
 export class List {
-  context = ["Hapus"];
+  context = ["Rincian", "Hapus"];
 
   columns = [
     { field: "UnitPaymentOrderNo", title: "No. SPB" },
@@ -43,7 +44,7 @@ export class List {
     { field: "DivisionName", title: "Divisi" },
     {
       field: "TotalPaid",
-      title: "Total Bayar",
+      title: "Total (DPP + PPN)",
       formatter: function (value, data, index) {
         return numeral(value).format("0,000.00");
       },
@@ -80,7 +81,7 @@ export class List {
     { field: "DivisionName", title: "Divisi" },
     {
       field: "TotalPaid",
-      title: "Total Bayar",
+      title: "Total (DPP + PPN)",
       formatter: function (value, data, index) {
         return numeral(value).format("0,000.00");
       },
@@ -163,6 +164,9 @@ export class List {
     let data = arg.data;
 
     switch (arg.name) {
+      case "Rincian":
+        this.dialog.show(UnitPaymentOrderDetail, { expedition: data });
+        break;
       case "Hapus":
         this.dialog
           .prompt(

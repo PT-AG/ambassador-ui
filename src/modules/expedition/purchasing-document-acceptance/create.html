@@ -83,8 +83,9 @@
                   columns.bind="columns2"
                   sortable.bind="true"
                   if.bind="code"
-                  ;
                   selections.bind="selectedItems"
+                  context.bind="context"
+                  context-click.delegate="contextClickCallback($event)"
                   options.bind="tableOptions">
         </au-table>
 
@@ -93,8 +94,9 @@
                   columns.bind="columns"
                   sortable.bind="true"
                   if.bind="!code"
-                  ;
                   selections.bind="selectedItems"
+                  context.bind="context"
+                  context-click.delegate="contextClickCallback($event)"
                   options.bind="tableOptions">
         </au-table>
 

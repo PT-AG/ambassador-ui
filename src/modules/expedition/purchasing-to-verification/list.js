@@ -30,13 +30,14 @@ export class List {
         { field: 'DivisionName', title: 'Divisi' },
         {
             field: 'TotalPaid',
-            title: 'Total Bayar',
+            title: 'Total (DPP + PPN)',
             formatter: function(value, data, index) {
                 return numeral(value).format('0,000.00');
             },
             align: 'right'
         },
         { field: 'Currency', title: 'Mata Uang' },
+        { field: 'Status', title: 'Status' },
     ];
 
     constructor(router, service) {
@@ -53,7 +54,7 @@ export class List {
             size: info.limit,
             keyword: info.search,
             order: order,
-            filter: JSON.stringify({ Position: 2 }), // SEND_TO_VERIFICATION_DIVISION
+            filter: JSON.stringify({ purchasingToVerificationFilter: true }),
         };
 
         return this.service.search(arg)

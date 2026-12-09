@@ -1,0 +1,181 @@
+<template>
+  <style>
+    .spb-summary-table > tbody > tr > th,
+    .spb-summary-table > tbody > tr > td {
+      border-top: none !important;
+      padding: 3px 6px !important;
+    }
+
+    .spb-doc-item {
+      display: inline-flex;
+      align-items: center;
+      margin: 2px 8px 4px 0;
+      gap: 4px;
+    }
+  </style>
+  <ai-dialog style="width: 90vw; max-width: 1100px;">
+    <ai-dialog-header>
+      <b>Rincian Surat Perintah Bayar ${summary.upoNo ? '- ' + summary.upoNo : ''}</b>
+    </ai-dialog-header>
+
+    <ai-dialog-body style="max-height: 75vh; overflow-y: auto;">
+      <div if.bind="loading" class="alert alert-info" style="margin-bottom: 12px;">
+        <i class="fa fa-spinner fa-spin"></i> Memuat rincian Surat Perintah Bayar...
+      </div>
+
+      <div if.bind="errorMessage" class="alert alert-warning" style="margin-bottom: 12px;">
+        ${errorMessage}
+      </div>
+
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="col-sm-6">
+          <table class="table table-condensed spb-summary-table" style="margin-bottom: 0;">
+            <tbody>
+              <tr>
+                <th style="width: 150px;">No. SPB</th>
+                <td>: ${summary.upoNo}</td>
+              </tr>
+              <tr>
+                <th>Tanggal SPB</th>
+                <td>: ${summary.upoDateText}</td>
+              </tr>
+              <tr>
+                <th>Tgl. Jatuh Tempo</th>
+                <td>: ${summary.dueDateText}</td>
+              </tr>
+              <tr>
+                <th>Nomor Invoice</th>
+                <td>: ${summary.invoiceNo}</td>
+              </tr>
+              <tr>
+                <th>Supplier</th>
+                <td>: ${summary.supplierName}</td>
+              </tr>
+              <tr>
+                <th>Divisi</th>
+                <td>: ${summary.divisionName}</td>
+              </tr>
+              <tr>
+                <th>Mata Uang</th>
+                <td>: ${summary.currencyCode}</td>
+              </tr>
+              <tr>
+                <th>Keterangan</th>
+                <td>: ${summary.remark}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-sm-6">
+          <table class="table table-condensed spb-summary-table" style="margin-bottom: 0;">
+            <tbody>
+              <tr>
+                <th style="width: 150px;">DPP</th>
+                <td class="text-right">${summary.dppText}</td>
+              </tr>
+              <tr>
+                <th>PPN</th>
+                <td class="text-right">${summary.vatText}</td>
+              </tr>
+              <tr>
+                <th>${summary.incomeTaxLabel}</th>
+                <td class="text-right">${summary.incomeTaxText}</td>
+              </tr>
+              <tr>
+                <th><strong>Total (DPP + PPN)</strong></th>
+                <td class="text-right"><strong>${summary.totalPaidText}</strong></td>
+              </tr>
+              <tr>
+                <th><strong>Total Dibayar ke Supplier</strong></th>
+                <td class="text-right"><strong>${summary.netSupplierPaymentText}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div if.bind="summary.documents.length > 0" style="margin-bottom: 12px;">
+        <strong>Dokumen Lampiran:</strong>
+        <div style="margin-top: 6px;">
+          <div class="spb-doc-item" repeat.for="doc of summary.documents">
+            <button
+              type="button"
+              class="btn btn-primary btn-xs"
+              title="Download ${doc.fileName}"
+              click.delegate="downloadDocument($index)">
+              <i class="fa fa-download"></i> ${doc.fileName}
+            </button>
+            <button
+              if.bind="doc.previewConfig"
+              type="button"
+              class="btn btn-info btn-xs"
+              title="Preview ${doc.fileName}"
+              click.delegate="previewDocument($index)">
+              <i class="fa fa-eye"></i> ${activePreview && activePreview.index === $index ? 'Tutup Preview' : 'Preview'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div if.bind="activePreview" class="panel panel-default" style="margin-bottom: 12px;">
+        <div class="panel-heading clearfix" style="padding: 6px 10px;">
+          <strong>${activePreview.title} - ${activePreview.fileName}</strong>
+          <button
+            type="button"
+            class="btn btn-default btn-xs pull-right"
+            click.delegate="closePreview()">
+            Tutup
+          </button>
+        </div>
+        <div class="panel-body" style="padding: 8px;">
+          <embed
+            if.bind="activePreview.mode === 'pdf'"
+            src.bind="activePreview.url"
+            type="application/pdf"
+            style="width: 100%; height: 420px;" />
+          <img
+            if.bind="activePreview.mode === 'image'"
+            src.bind="activePreview.url"
+            style="max-width: 100%; max-height: 420px; display: block; margin: 0 auto;" />
+          <div
+            if.bind="activePreview.mode === 'excel'"
+            innerhtml.bind="activePreview.excelHtml"
+            style="max-height: 360px; overflow: auto;">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive" if.bind="detailRows.length > 0">
+        <table class="table table-bordered table-striped table-condensed">
+          <thead>
+            <tr>
+              <th>Unit</th>
+              <th>Nama Barang</th>
+              <th class="text-right">Jumlah</th>
+              <th>Satuan</th>
+              <th class="text-right">Harga</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr repeat.for="row of detailRows">
+              <td>${row.unitName}</td>
+              <td>${row.productName}</td>
+              <td class="text-right">${row.quantityText}</td>
+              <td>${row.uom}</td>
+              <td class="text-right">${row.priceText}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div if.bind="!loading && detailRows.length === 0" class="text-muted text-center" style="padding: 12px;">
+        Tidak ada rincian item Surat Perintah Bayar.
+      </div>
+    </ai-dialog-body>
+
+    <ai-dialog-footer>
+      <button type="button" class="btn btn-default btn-sm" click.delegate="controller.cancel()">Tutup</button>
+    </ai-dialog-footer>
+  </ai-dialog>
+</template>
