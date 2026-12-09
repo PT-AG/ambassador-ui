@@ -1,5 +1,11 @@
 <template>
     <require from="./data-form"></require>
+    <div if.bind="errorMessage" class="alert alert-danger alert-dismissible" role="alert" style="margin-bottom: 12px;">
+        <button type="button" class="close" aria-label="Close" click.delegate="errorMessage = ''">
+            <span aria-hidden="true">&times;</span>
+        </button>
+        <i class="fa fa-exclamation-circle"></i> ${errorMessage}
+    </div>
     <data-form title="Tambah Surat Perintah Bayar"></data-form>
     <div class="modal-backdrop fade in" if.bind="showLateReasonDialog" style="display: block;"></div>
     <div class="modal fade in" tabindex="-1" role="dialog" if.bind="showLateReasonDialog" style="display: block;">

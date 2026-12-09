@@ -43,7 +43,7 @@ export class Service extends RestService {
 
     getDispositions(info) {
         var endpoint = `${serviceUri}/disposition`;
-        return super.list(endpoint, info);
+        return this.endpoint.find(endpoint, info);
     }
 
     getPdfById(id) {

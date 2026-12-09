@@ -164,39 +164,45 @@ export class Create {
 
         this.purchasingDispositionExpeditionService.search(arg)
             .then(result => {
-                var dispositions = [];
-                for (var data of result.data) {
-                    var config = Container.instance.get(Config);
-                    var _endpoint = config.getEndpoint("purchasing-azure");
-                    const resource = `purchasing-dispositions/${data.dispositionId}`;
-                    var disp = _endpoint.find(resource);
-                    // .then(result => {
-                    //     var dispoData= result.data;
-                    //     return dispoData.CreatedBy;
-                    // });
-                    dispositions.push(disp);
-                }
-                Promise.all(dispositions).then(dispo => {
-                    var dataDisposition = [];
-                    for (var dataResult of dispo) {
-                        dataDisposition.push(dataResult.data);
-                    }
-                    for (var data of result.data) {
-                        var same = dataDisposition.find(a => a.Id == data.dispositionId);
-                        if (same) {
-                            // data.totalPaid=same.DPP+same.VatValue;
-                            // if(same.IncomeTaxBy=="Supplier"){
-                            //     data.totalPaid=same.DPP+same.VatValue-same.IncomeTaxValue;
-                            // }
-                            data.dispoCreatedby = same.CreatedBy;
-                        }
-                    }
+                const rows = (result && result.data) ? result.data : [];
+                if (rows.length === 0) {
                     this.selectedItems.splice(0, this.selectedItems.length);
                     this.documentData.splice(0, this.documentData.length);
-                    this.documentData.push(...result.data)
                     this.documentTable.refresh();
-                })
+                    return;
+                }
 
+                const config = Container.instance.get(Config);
+                const _endpoint = config.getEndpoint("purchasing-azure");
+                const dispFilter = { Position: String(this.activeRole.positionAutocomplete) };
+                if (this.disposition && this.disposition.DispositionNo) {
+                    dispFilter.DispositionNo = this.disposition.DispositionNo;
+                }
+
+                return _endpoint.find('purchasing-dispositions', {
+                    page: 1,
+                    size: Math.max(rows.length, 255),
+                    filter: JSON.stringify(dispFilter)
+                })
+                    .then(dispoRes => {
+                        const dataDisposition = (dispoRes && dispoRes.data) ? dispoRes.data : [];
+                        for (var data of rows) {
+                            var same = dataDisposition.find(a => a.Id == data.dispositionId || a.DispositionNo == data.dispositionNo);
+                            if (same) {
+                                data.dispoCreatedby = same.CreatedBy;
+                            }
+                        }
+                        this.selectedItems.splice(0, this.selectedItems.length);
+                        this.documentData.splice(0, this.documentData.length);
+                        this.documentData.push(...rows);
+                        this.documentTable.refresh();
+                    })
+                    .catch(() => {
+                        this.selectedItems.splice(0, this.selectedItems.length);
+                        this.documentData.splice(0, this.documentData.length);
+                        this.documentData.push(...rows);
+                        this.documentTable.refresh();
+                    });
             });
     }
 

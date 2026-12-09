@@ -63,31 +63,29 @@ export class PurchasingDispositionItem {
         this.paidDisposition=0;
         this.createdDisposition=0;
         if(this.data.EPOId){
-            var paid= await this.service.searchPaymentDispo(this.data.EPOId);
+            var filterDispo= {
+                epoId:this.data.EPOId
+            };
+            var [paid, result] = await Promise.all([
+                this.service.searchPaymentDispo(this.data.EPOId),
+                this.service.getDispositions(filterDispo)
+            ]);
             if(paid){
                 for(var pay of paid){
                     this.paidDisposition+=pay.payToSupplier;
                 }
             }
-
-            var filterDispo= {
-                epoId:this.data.EPOId
-            };
-            
-            return this.service.getDispositions(filterDispo)
-            .then(result => {
-                if(result.data){
-                    for(var data of result.data){
-                        if(data.Items){
-                            for(var item of data.Items){
-                                for(var detail of item.Details){
-                                    this.createdDisposition+=detail.PaidPrice;
-                                }
+            if(result && result.data){
+                for(var data of result.data){
+                    if(data.Items){
+                        for(var item of data.Items){
+                            for(var detail of item.Details){
+                                this.createdDisposition+=detail.PaidPrice;
                             }
                         }
                     }
                 }
-            });
+            }
         } 
     }
 

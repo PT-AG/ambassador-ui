@@ -8,9 +8,10 @@ import moment from 'moment';
 export class Create {
     hasCancel = true;
     hasSave = true;
-    hasCreate = true;2
+    hasCreate = true;
 
     showLateReasonDialog = false;
+    errorMessage = "";
 
     constructor(router, service) {
         this.router = router;
@@ -24,6 +25,7 @@ export class Create {
     bind() {
         this.data = { items: [] };
         this.error = {};
+        this.errorMessage = "";
     }
 
     cancel(event) {
@@ -84,16 +86,23 @@ export class Create {
     }
 
     saveData() {
+        this.error = {};
+        this.errorMessage = "";
         this.service.create(this.data)
             .then(result => {
                 alert("Data berhasil dibuat");
                 this.router.navigateToRoute('create',{}, { replace: true, trigger: true });
             })
             .catch(e => {
-                if (e.statusCode == 500) {
-                    alert("Terjadi Kesalahan Pada Sistem!\nHarap Simpan Kembali!");
+                const msg = (e && (e.message || (e.error && e.error.message))) || "";
+                if (e && e.statusCode == 500) {
+                    const displayMsg = msg || "Terjadi Kesalahan Pada Sistem!\nHarap Simpan Kembali!";
+                    this.errorMessage = displayMsg;
+                    alert(displayMsg);
                 } else {
-                    this.error = e;
+                    this.error = e || {};
+                    const itemMsg = e && typeof e.items === "string" ? e.items : "";
+                    this.errorMessage = itemMsg || msg || "Gagal menyimpan SPB. Mohon periksa kembali isian yang ditandai merah.";
                 }
             })
     }
