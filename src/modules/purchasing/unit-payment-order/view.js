@@ -105,7 +105,7 @@ export class View {
             this.hasDelete = false;
         }
 
-        this.hasCreateDisposition = !this.data.isPaid && !isDisposition;
+        this.hasCreateDisposition = Boolean(this.data.IsApprovedVerification) && !this.data.isPaid && !isDisposition;
 
         const isRejectedByBudget = !this.data.IsApprovedBudget1
             && this.data.IsApprovedVerification
