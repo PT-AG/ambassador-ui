@@ -6,9 +6,13 @@
         <div slot="actions" class="btn-group">
             <button class="btn btn-default" click.delegate="context.cancel($event)"     if.one-way="context.hasCancel">Kembali</button>
             <button class="btn btn-primary" click.delegate="context.edit($event)"       if.one-way="context.hasEdit">Ubah</button>
+            <button class="btn btn-primary" click.delegate="context.rebudget($event)"   if.one-way="context.hasRebudget">Ajukan Budget Bulan Depan</button>
+            <button class="btn btn-warning" click.delegate="context.createDisposition($event)" if.one-way="context.hasCreateDisposition">Buat Disposisi</button>
             <button class="btn btn-success" click.delegate="context.save($event)"       if.one-way="context.hasSave">Simpan</button>
             <button class="btn btn-danger"  click.delegate="context.delete($event)"     if.one-way="context.hasDelete">Hapus</button>
         </div>
+
+        <div class="alert alert-warning" if.bind="context.budgetStatusNotice">${context.budgetStatusNotice}</div>
 
         <div class="row">
             <div class="col-md-6">
@@ -18,6 +22,14 @@
                     error.bind="error.no" 
                     read-only.bind="true"
                     if.bind="(readOnly || isEdit)"
+                    options.bind="controlOptions">
+                </au-textbox>
+
+                <au-textbox
+                    label="Status Pembayaran"
+                    value.bind="(data.IsDisposition || data.isDisposition || data.position == 9) ? 'Disposisi' : 'SPB'"
+                    read-only.bind="true"
+                    if.bind="readOnly && (data.IsApprovedVerification || data.IsDisposition || data.isDisposition || data.position == 9)"
                     options.bind="controlOptions">
                 </au-textbox>
           

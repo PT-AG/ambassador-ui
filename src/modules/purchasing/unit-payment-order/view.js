@@ -9,6 +9,9 @@ export class View {
     hasEdit = true;
     hasDelete = true;
     hasCreate = false;
+    hasCreateDisposition = false;
+    hasRebudget = false;
+    budgetStatusNotice = "";
 
     constructor(router, service, azureService) {
         this.router = router;
@@ -96,9 +99,46 @@ export class View {
         //     this.hasDelete = false;
         // }
 
-        if (this.data.IsCorrection) {
+        const isDisposition = Boolean(this.data.IsDisposition || this.data.isDisposition || this.data.position == 9);
+        if (this.data.IsCorrection || isDisposition) {
             this.hasEdit = false;
             this.hasDelete = false;
+        }
+
+        this.hasCreateDisposition = !this.data.isPaid && !isDisposition;
+
+        const isRejectedByBudget = !this.data.IsApprovedBudget1
+            && this.data.IsApprovedVerification
+            && Boolean(this.data.ReasonRejected)
+            && !isDisposition;
+
+        this.hasRebudget = isRejectedByBudget && this.data.BudgetSubmissionDate == null;
+        this.budgetStatusNotice = isRejectedByBudget
+            ? (this.data.BudgetStatusLabel || ("DITOLAK ANGGARAN dg alasan: " + this.data.ReasonRejected)) + " — Pilih 'Ajukan Budget Bulan Depan' untuk re-budget atau 'Buat Disposisi' untuk mengalihkan ke Disposisi."
+            : "";
+    }
+
+    rebudget(event) {
+        if (confirm("Ajukan Budget Bulan Depan?")) {
+            this.service.rebudget(this.data._id)
+                .then(() => {
+                    alert("Berhasil diajukan untuk periode bulan depan.");
+                    this.cancel(event);
+                })
+                .catch(e => {
+                    this.error = e;
+                    alert((e && e.message) || "Gagal menyimpan, silakan coba lagi!");
+                });
+        }
+    }
+
+    createDisposition(event) {
+        if (confirm("Buat Disposisi Pembayaran dari SPB ini?")) {
+            if (this.router && this.router.parent) {
+                this.router.parent.navigate('purchasing-disposition/create');
+            } else {
+                window.location.href = '#/purchasing-disposition/create';
+            }
         }
     }
 
