@@ -70,7 +70,7 @@ export class DataForm {
     }
 
     paymentMethodChanged(e) {
-        var selectedPayment = e.srcElement.value;
+        var selectedPayment = (e && e.target && e.target.value) || (e && e.srcElement && e.srcElement.value);
         if (selectedPayment) {
             this.data.PaymentMethod = selectedPayment;
         }
@@ -83,7 +83,7 @@ export class DataForm {
         return (this.data.Id || '').toString() != '';
     }
 
-    @computedFrom("data.Supplier && data.Currency && data.Category && data.IncomeTaxBy && data.PaymentMethod")
+    @computedFrom("data.Supplier", "data.Currency", "data.Category", "data.IncomeTaxBy", "data.PaymentMethod")
     get filter() {
         var filter={};
         if(this.data.Supplier && this.data.Currency && this.data.Category ){
