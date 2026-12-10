@@ -754,6 +754,7 @@ module.exports = [
             iconClass: 'fa fa-dashboard'
         }
     },
+    /* Temporarily disabled PR approval routes
     {
         route: '/purchasing/approve-pr/staff',
         name: 'approve-purchase-request-staff',
@@ -799,4 +800,5 @@ module.exports = [
             type: "manager2"
         }
     },
+    */
 ]

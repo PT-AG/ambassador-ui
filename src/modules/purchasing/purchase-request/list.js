@@ -44,11 +44,8 @@ export class List {
         field: "CreatedUtc", title: "Tgl. Buat", formatter: function (value) {
           return value ? moment(value).format("DD MMM YYYY") : "-";
         }
-      }
-    );
-
-    if (byUser) {
-      cols.push({
+      },
+      {
         field: "prCreatedDate", title: "Tanggal Status", sortable: false,
         formatter: function (value, data) {
           if (data.items && data.items.length > 0) {
@@ -60,10 +57,7 @@ export class List {
           }
           return value ? `<ul><li>${moment(value).format("DD MMM YYYY")}</li></ul>` : "-";
         }
-      });
-    }
-
-    cols.push(
+      },
       { field: "no", title: "No. PR" },
       { field: "DivisionName", title: "Divisi" },
       { field: "UnitName", title: "Unit" },
@@ -74,50 +68,49 @@ export class List {
           if (row.isRejected) return "DITOLAK";
           return value ? "SUDAH" : "BELUM";
         }
-      },
+      }
+      /* Temporarily hidden PR approval columns
+      ,
       { field: "IsApprovedStaffLabel", title: "Approval Staff" },
       { field: "IsApprovedManager1Label", title: "Approval Manager 1" },
       { field: "IsApprovedManager2Label", title: "Approval Manager 2" }
-    );
-
-    if (byUser) {
-      cols.push(
-        {
-          field: "purchaseOrderStaff", title: "Staff Pembelian",
-          formatter: function (value) {
-            return value ? value : "-";
-          }
-        },
-        {
-          field: "items", title: "Barang", sortable: false,
-          formatter: function (value, data) {
-            if (data.items && data.items.length > 0) {
-              var products = data.items.map(function (item) {
-                var name = item.product && item.product.name ? item.product.name : (item.productName || "-");
-                return `<li>${name}</li>`;
-              });
-              return `<ul>${products.join("")}</ul>`;
-            }
-            return "-";
-          }
-        },
-        {
-          field: "status", title: "Status", sortable: false,
-          formatter: function (value, data) {
-            if (data.isRejected && data.reasonRejected) {
-              return `<ul><li>DITOLAK: ${data.reasonRejected}</li></ul>`;
-            }
-            if (data.items && data.items.length > 0) {
-              var statuses = data.items.map(function (item) {
-                return `<li>${item.status || value || "-"}</li>`;
-              });
-              return `<ul>${statuses.join("")}</ul>`;
-            }
-            return value && value !== "-" ? `<ul><li>${value}</li></ul>` : "-";
-          }
+      */
+      ,
+      {
+        field: "purchaseOrderStaff", title: "Staff Pembelian",
+        formatter: function (value) {
+          return value ? value : "-";
         }
-      );
-    }
+      },
+      {
+        field: "items", title: "Barang", sortable: false,
+        formatter: function (value, data) {
+          if (data.items && data.items.length > 0) {
+            var products = data.items.map(function (item) {
+              var name = item.product && item.product.name ? item.product.name : (item.productName || "-");
+              return `<li>${name}</li>`;
+            });
+            return `<ul>${products.join("")}</ul>`;
+          }
+          return "-";
+        }
+      },
+      {
+        field: "status", title: "Status", sortable: false,
+        formatter: function (value, data) {
+          if (data.isRejected && data.reasonRejected) {
+            return `<ul><li>DITOLAK: ${data.reasonRejected}</li></ul>`;
+          }
+          if (data.items && data.items.length > 0) {
+            var statuses = data.items.map(function (item) {
+              return `<li>${item.status || value || "-"}</li>`;
+            });
+            return `<ul>${statuses.join("")}</ul>`;
+          }
+          return value && value !== "-" ? `<ul><li>${value}</li></ul>` : "-";
+        }
+      }
+    );
 
     return cols;
   }
