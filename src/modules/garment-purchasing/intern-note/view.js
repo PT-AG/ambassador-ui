@@ -59,7 +59,7 @@ export class View {
             && !this.data.IsDisposition;
 
         this.hasRebudget = isRejectedByBudget && this.data.BudgetSubmissionDate == null;
-        this.hasCreateDisposition = isTTAfter && !this.data.IsDisposition && this.data.Position != 9 && !hasPaymentVoucher;
+        this.hasCreateDisposition = isTTAfter && Boolean(this.data.IsApprovedVerification) && !this.data.IsDisposition && this.data.Position != 9 && !hasPaymentVoucher;
         this.budgetStatusNotice = isRejectedByBudget
             ? (this.data.BudgetStatusLabel || ("DITOLAK ANGGARAN dg alasan: " + this.data.ReasonRejected)) + " — Pilih 'Ajukan Budget Bulan Depan' untuk re-budget atau 'Buat Disposisi' untuk mengalihkan ke Disposisi (T/T AFTER)."
             : "";
