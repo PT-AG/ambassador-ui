@@ -46,6 +46,11 @@ export class Service extends RestService {
         var endpoint = `${serviceUri}/post`;
         return super.post(endpoint, data);
     }
+
+    rebudget(id) {
+        var endpoint = `${serviceUri}/rebudget/${id}`;
+        return super.put(endpoint, {});
+    }
     
     getDefaultVat(info){
         var config = Container.instance.get(Config);

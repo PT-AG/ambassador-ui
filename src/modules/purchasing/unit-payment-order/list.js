@@ -44,6 +44,8 @@ export class List {
         {
             field: "isPosted", title: "Status",
             formatter: function (value, data, index) {
+                if(data.ReasonRejected && data.IsApprovedVerification) return data.BudgetStatusLabel || (data.BudgetSubmissionDate != null ? "DITOLAK ANGGARAN dg alasan: " + data.ReasonRejected + "; Diajukan kembali pada bulan " + moment(data.BudgetSubmissionDate).format("MM/YY") : "DITOLAK ANGGARAN dg alasan: " + data.ReasonRejected);
+                if(data.ReasonRejected && data.position == 6) return "DITOLAK VERIFIKASI dg alasan: " + data.ReasonRejected;
                 if(data.ReasonRejected) return "DITOLAK dengan alasan: " + data.ReasonRejected;
                 if(data.IsApprovedBudget1) return "SUDAH DISETUJUI ANGGARAN";
                 if(data.IsApprovedVerification) return "SUDAH DISETUJUI VERIFICATION";
@@ -52,6 +54,14 @@ export class List {
                 if(data.IsApprovedStaff) return "SUDAH DISETUJUI STAFF";
                 if(data.isPosted) return "SUDAH DIPOSTING";
                 return "DRAFT";
+            }
+        },
+        {
+            field: "IsDisposition", title: "Status Pembayaran", sortable: false,
+            formatter: function (value, data, index) {
+                if (data.IsDisposition || data.isDisposition || data.position == 9) return "Disposisi";
+                if (data.IsApprovedVerification) return "SPB";
+                return "-";
             }
         }
     ];
