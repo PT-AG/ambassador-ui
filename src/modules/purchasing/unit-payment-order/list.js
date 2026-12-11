@@ -44,8 +44,8 @@ export class List {
         {
             field: "isPosted", title: "Status",
             formatter: function (value, data, index) {
-                if(data.ReasonRejected && data.IsApprovedVerification) return data.BudgetStatusLabel || (data.BudgetSubmissionDate != null ? "DITOLAK ANGGARAN dg alasan: " + data.ReasonRejected + "; Diajukan kembali pada bulan " + moment(data.BudgetSubmissionDate).format("MM/YY") : "DITOLAK ANGGARAN dg alasan: " + data.ReasonRejected);
-                if(data.ReasonRejected && data.position == 6) return "DITOLAK VERIFIKASI dg alasan: " + data.ReasonRejected;
+                if(data.ReasonRejected && data.IsApprovedVerification) return data.BudgetStatusLabel || (data.BudgetSubmissionDate != null ? "Ditolak oleh Bagian Anggaran (Alasan: " + data.ReasonRejected + ") — Diajukan kembali pada periode " + moment(data.BudgetSubmissionDate).format("MM/YY") : "Ditolak oleh Bagian Anggaran (Alasan: " + data.ReasonRejected + ")");
+                if(data.ReasonRejected && data.position == 6) return "Ditolak oleh Bagian Verifikasi (Alasan: " + data.ReasonRejected + ")";
                 if(data.ReasonRejected) return "DITOLAK dengan alasan: " + data.ReasonRejected;
                 if(data.IsApprovedBudget1) return "SUDAH DISETUJUI ANGGARAN";
                 if(data.IsApprovedVerification) return "SUDAH DISETUJUI VERIFICATION";

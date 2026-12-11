@@ -114,7 +114,7 @@ export class View {
 
         this.hasRebudget = isRejectedByBudget && this.data.BudgetSubmissionDate == null;
         this.budgetStatusNotice = isRejectedByBudget
-            ? (this.data.BudgetStatusLabel || ("DITOLAK ANGGARAN dg alasan: " + this.data.ReasonRejected)) + " — Pilih 'Ajukan Budget Bulan Depan' untuk re-budget atau 'Buat Disposisi' untuk mengalihkan ke Disposisi."
+            ? (this.data.BudgetStatusLabel || ("Ditolak oleh Bagian Anggaran (Alasan: " + this.data.ReasonRejected + ")")) + " — Pilih 'Ajukan Budget Bulan Depan' untuk pengajuan ulang atau 'Buat Disposisi' untuk mengalihkan ke Disposisi."
             : "";
     }
 
