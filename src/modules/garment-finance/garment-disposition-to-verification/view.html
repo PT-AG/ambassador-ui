@@ -1,0 +1,83 @@
+<template>
+    <au-input-form title="Detail Penyerahan Dokumen Disposisi Garment ke Verifikasi">
+        <au-textbox
+            label="No. Disposisi"
+            read-only="true"
+            value.bind="data.DispositionNoteNo"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-datepicker
+            label="Tanggal Disposisi"
+            read-only="true"
+            value.bind="data.DispositionNoteDate"
+            options.bind="controlOptions">
+        </au-datepicker>
+
+        <au-datepicker
+            label="Tanggal Jatuh Tempo"
+            read-only="true"
+            value.bind="data.DispositionNoteDueDate"
+            options.bind="controlOptions">
+        </au-datepicker>
+
+        <au-textbox
+            label="Supplier"
+            read-only="true"
+            value.bind="data.SupplierName"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-numeric
+            label="PPH"
+            read-only="true"
+            value.bind="data.IncomeTaxAmount"
+            format="0,000.00"
+            options.bind="controlOptions">
+        </au-numeric>
+
+        <au-numeric
+            label="PPN"
+            read-only="true"
+            value.bind="data.VATAmount"
+            format="0,000.00"
+            options.bind="controlOptions">
+        </au-numeric>
+
+        <au-numeric
+            label="Total Bayar (DPP + PPN)"
+            read-only="true"
+            value.bind="data.TotalPaid"
+            format="0,000.00"
+            options.bind="controlOptions">
+        </au-numeric>
+
+        <au-textbox
+            label="Mata Uang"
+            read-only="true"
+            value.bind="data.CurrencyCode"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Keterangan"
+            read-only="true"
+            value.bind="data.Remark"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-textbox
+            label="Nama Staff Pembelian"
+            read-only="true"
+            value.bind="data.CreatedBy"
+            options.bind="controlOptions">
+        </au-textbox>
+
+        <au-collection
+            items.bind="items"
+            columns.bind="columns"
+            if.bind="items.length > 0"
+            item-template="modules/garment-finance/garment-disposition-to-verification/templates/detail">
+        </au-collection>
+    </au-input-form>
+</template>

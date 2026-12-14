@@ -28,4 +28,9 @@ export class Service extends RestService {
         let endpoint = `${uri}/send-to-disposition-note/${data.Id}`;
         return super.put(endpoint, data);
     }
+
+    getById(id) {
+        let endpoint = `${uri}/verified/${id}`;
+        return super.get(endpoint);
+    }
 }
