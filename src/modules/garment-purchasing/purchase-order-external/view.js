@@ -85,6 +85,10 @@ export class View {
         if (r == true) {
             this.service.delete(this.data).then(result => {
                 this.cancel();
+            }).catch(e => {
+                const msg = typeof e === 'string' ? e : (e && (e.message || e.error)) || 'Gagal menghapus PO Eksternal.';
+                alert(msg);
+                this.error = e;
             });
         } 
         
@@ -102,6 +106,8 @@ export class View {
         this.service.unpost(this.poExId).then(result => {
             this.cancel();
         }).catch(e => {
+            const msg = typeof e === 'string' ? e : (e && (e.message || e.error)) || 'Gagal unpost PO Eksternal.';
+            alert(msg);
             this.error = e;
         })
     }

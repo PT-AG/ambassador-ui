@@ -118,6 +118,9 @@ export class Edit {
         this.service.update(this.data).then(result => {
             this.cancel();
         }).catch(e => {
+            if (typeof e === 'string') {
+                alert(e);
+            }
             this.error = e;
         })
     }
