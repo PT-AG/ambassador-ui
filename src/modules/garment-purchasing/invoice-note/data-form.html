@@ -94,6 +94,20 @@
             options.bind="controlOptions">
         </au-textbox>
 
+        <div class="row" if.bind="data.lateReason">
+            <div class="col-md-6">
+                <div class="alert alert-warning" style="padding: 5px 10px; margin-bottom: 5px;">
+                    <i class="fa fa-exclamation-circle"></i> <strong>Keterlambatan</strong>
+                </div>
+                <au-multiline
+                    label="Alasan Keterlambatan"
+                    value.bind="data.lateReason"
+                    read-only="true"
+                    options.bind="controlOptions">
+                </au-multiline>
+            </div>
+        </div>
+
         <!-- <au-collection items.bind="data.items" errors.bind="error.items" columns.bind="itemsInfo.columns" show.bind="data.supplier  && !readOnly"
             add.bind="itemsInfo.onAdd" remove.bind="itemsInfo.onRemove" view-model.ref="ItemsCollection" remove.bind="itemsInfo.onRemove"
             read-only.bind="readOnly" options.bind="options" checkall.delegate="onClickAllDataSource($event)" item-template="modules/garment-purchasing/invoice-note/template/invoice-note-item">

@@ -45,8 +45,8 @@ export class Create {
                 
                 var invoiceDate = moment(item.garmentInvoice.invoiceDate).startOf('day');
 
-                for (var invoiceItem of item.garmentInvoice.items) {
-                    for (var detail of invoiceItem.details) {
+                for (var invoiceItem of (item.garmentInvoice.items || [])) {
+                    for (var detail of (invoiceItem.details || [])) {
                         
                         var dueDays = detail.paymentDueDays || 0;
 
@@ -64,12 +64,12 @@ export class Create {
 
     save() 
     {
-        // if (this.checkIsLate()) {
-        //     this.showLateReasonDialog = true; 
-        // } 
-        // else {
+        if (this.checkIsLate()) {
+            this.showLateReasonDialog = true; 
+        } 
+        else {
             this.saveData();
-        //}
+        }
     }
 
     cancelLateReason() {
