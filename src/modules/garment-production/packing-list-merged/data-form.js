@@ -188,13 +188,18 @@ export class DataForm {
 
     get removeItems() {
         return (event) => {
-            this.data.grossWeight = this.data.items.reduce((acc, cur) => acc += cur.avG_GW, 0);
-            this.data.nettWeight = this.data.items.reduce((acc, cur) => acc += cur.avG_NW, 0);
+            const items = this.data.items || [];
+            this.data.grossWeight = items.reduce((acc, item) => acc + (Number(item.avG_GW) || 0), 0);
+            this.data.nettWeight = items.reduce((acc, item) => acc + (Number(item.avG_NW) || 0), 0);
             this.error = null;
 
-            var _ro = event.detail.RONo || event.detail.roNo;
-            if (this.Options.ROList.includes(_ro)) {
-                this.Options.ROList.splice(this.itemOptions.ROList.indexOf(_ro), 1);
+            const removedItem = event && event.detail;
+            const roNo = removedItem && (removedItem.RONo || removedItem.roNo);
+            const roList = this.Options && this.Options.ROList;
+            const roIndex = roList ? roList.indexOf(roNo) : -1;
+
+            if (roIndex > -1) {
+                roList.splice(roIndex, 1);
             }
 
             // this.reorderDetailRows();
