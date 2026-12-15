@@ -75,6 +75,14 @@ export class List {
       },
       align: "right",
     },
+    {
+      field: "Amount",
+      title: "Nilai Pembayaran Keluar",
+      formatter: function (value, data, index) {
+        return value || value == 0 ? numeral(value).format("0,000.00") : numeral(0).format("0,000.00");
+      },
+      align: "right",
+    },
     { field: "CurrencyCode", title: "Mata Uang" },
     { field: "BankName", title: "Bank Bayar PPH" },
     { field: "SupplierName", title: "Supplier" },
@@ -89,18 +97,10 @@ export class List {
       align: "right",
     },
     {
-      field: "PaidAmount",
-      title: "Nilai Dibayar",
+      field: "OutstandingAmount",
+      title: "Outstanding",
       formatter: function (value, data, index) {
-        return value ? numeral(value).format("0,000.00") : numeral(0).format("0,000.00");
-      },
-      align: "right",
-    },
-    {
-      field: "Difference",
-      title: "Selisih",
-      formatter: function (value, data, index) {
-        return value ? numeral(value).format("0,000.00") : numeral(0).format("0,000.00");
+        return value || value == 0 ? numeral(value).format("0,000.00") : numeral(0).format("0,000.00");
       },
       align: "right",
     },
@@ -260,6 +260,7 @@ export class List {
       "ExpenditureDate",
       "OtherExpense",
       "TotalPaid",
+      "Amount",
       "CurrencyCode",
       "BankName",
       "SupplierName"
@@ -303,7 +304,8 @@ export class List {
       "InternalNoteNo",
       "DPP",
       "VAT",
-      "InternalNoteAmount"
+      "InternalNoteAmount",
+      "OutstandingAmount"
     ];
 
     for (let group of niGroups) {
