@@ -38,8 +38,8 @@ class Service extends RestService {
         return super.get(endpoint);
     }
 
-    getPdfById(id, type) {
-        var endpoint = `${serviceUri}/pdf/${id}/${type}`;
+    getPdfById(id, type, wh) {
+        var endpoint = `${serviceUri}/pdf/${id}/${type}?wh=${wh}`;
         return super.getPdf(endpoint);
     }
 
