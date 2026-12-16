@@ -86,16 +86,16 @@ export class List {
         this.router.navigateToRoute("view", { id: encoded });
         break;
       case "Cetak PDF Invoice":
-        this.service.getPdfById(data.id, "fob");
+        this.service.getPdfById(data.id, "fob", false);
         break;
       case "Cetak PDF Invoice CMT":
-        this.service.getPdfById(data.id, "cmt");
+        this.service.getPdfById(data.id, "cmt", false);
         break;
       case "Cetak PDF Invoice W/ Kop":
-        this.service.getPdfWHById(data.id, "fob");
+        this.service.getPdfById(data.id, "fob", true);
         break;
       case "Cetak PDF Invoice CMT W/ Kop":
-        this.service.getPdfWHById(data.id, "cmt");
+        this.service.getPdfById(data.id, "cmt", true);
         break;
       // case "Cetak Excel Invoice":
       //   this.service.getXlsById(data.id, "fob");
