@@ -11,10 +11,10 @@ export class List {
     { field: "UserName", title: "User Name" },
     { field: "FullName", title: "Nama Lengkap" },
     {
-      field: "CreatedDate",
+      field: "CreatedUtc",
       title: "Tanggal Dibuat",
       formatter: function (value, data, index) {
-        return moment(value).format("DD MMM YYYY");
+        return value ? moment.utc(value).local().format("DD MMM YYYY") : "";
       },
     },
     { field: "Unit", title: "Nama Unit" },
