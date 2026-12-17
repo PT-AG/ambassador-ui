@@ -11,7 +11,23 @@ module.exports = [
             subGroup: "transaksi",
             // permission: { "*": 1},
             permission: { "E1": 1},
-            iconClass: 'fa fa-dashboard'
+            iconClass: 'fa fa-dashboard',
+            byUser: true
+        }
+    },
+    {
+        route: 'pr/all-user',
+        name: 'purchase-request-all-user',
+        moduleId: './modules/purchasing/purchase-request/index',
+        nav: true,
+        title: 'Purchase Request (All User)',
+        auth: true,
+        settings: {
+            group: "purchasing",
+            subGroup: "transaksi",
+            permission: { "F40": 1},
+            iconClass: 'fa fa-dashboard',
+            byUser: false
         }
     },
     {
