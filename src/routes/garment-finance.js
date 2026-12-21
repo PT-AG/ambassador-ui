@@ -121,6 +121,20 @@ module.exports = [
     }
   },
   {
+    route: "/garment/intern-note-unlock",
+    name: "intern-note-unlock",
+    moduleId: "./modules/garment-purchasing/intern-note-unlock/index",
+    nav: true,
+    title: "Buka Kunci Nota Intern",
+    auth: true,
+    settings: {
+      group: "g-finance",
+      subGroup: "ekspedisi ni",
+      permission: { H11: 1 },
+      iconClass: "fa fa-dashboard",
+    },
+  },
+  {
     route: "/garment-finance/garment-disposition-to-verification",
     name: "garment-disposition-to-verification",
     moduleId: "./modules/garment-finance/garment-disposition-to-verification/index",

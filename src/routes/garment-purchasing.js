@@ -353,20 +353,6 @@ module.exports = [
     },
   },
   {
-    route: "/garment/intern-note-unlock",
-    name: "intern-note-unlock",
-    moduleId: "./modules/garment-purchasing/intern-note-unlock/index",
-    nav: true,
-    title: "Buka Kunci Nota Intern",
-    auth: true,
-    settings: {
-      group: "g-purchasing",
-      subGroup: "transaksi",
-      permission: { H11: 1 },
-      iconClass: "fa fa-dashboard",
-    },
-  },
-  {
     route: "/garment/intern-note-revision",
     name: "intern-note-revision",
     moduleId: "./modules/garment-purchasing/intern-note-revision/index",
