@@ -135,6 +135,20 @@ module.exports = [
     },
   },
   {
+    route: "/garment-finance/intern-note-unlock-monitoring",
+    name: "intern-note-unlock-monitoring",
+    moduleId: "./modules/garment-finance/intern-note-unlock-monitoring/index",
+    nav: true,
+    title: "Monitoring Buka Kunci Nota Intern",
+    auth: true,
+    settings: {
+      group: "g-finance",
+      subGroup: "monitoring",
+      permission: { H11: 1 },
+      iconClass: "fa fa-dashboard",
+    },
+  },
+  {
     route: "/garment-finance/garment-disposition-to-verification",
     name: "garment-disposition-to-verification",
     moduleId: "./modules/garment-finance/garment-disposition-to-verification/index",

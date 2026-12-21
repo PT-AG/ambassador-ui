@@ -1,0 +1,94 @@
+<template>
+  <au-input-form title="Monitoring Buka Kunci Surat Perintah Bayar">
+    <form class="form-horizontal">
+      <au-autocomplete
+        label="No. SPB"
+        value.bind="selectedDocument"
+        loader.bind="unitPaymentOrderLoader"
+        text.bind="spbView"
+        placeholder="Cari nomor SPB"
+        options.bind="controlOptions">
+      </au-autocomplete>
+
+      <au-autocomplete
+        label="Dibuka Kunci Oleh"
+        value.bind="selectedUser"
+        loader.bind="accountLoader"
+        text.bind="accountView"
+        placeholder="Cari nama user"
+        options.bind="controlOptions">
+      </au-autocomplete>
+
+      <au-datepicker
+        label="Tanggal Awal Unlock"
+        value.bind="dateFrom"
+        options.bind="controlOptions">
+      </au-datepicker>
+
+      <au-datepicker
+        label="Tanggal Akhir Unlock"
+        value.bind="dateTo"
+        options.bind="controlOptions">
+      </au-datepicker>
+
+      <div class="form-group">
+        <label class="col-sm-5 control-label"></label>
+        <div class="col-sm-4">
+          <button type="button" click.delegate="searching()" class="btn btn-success">Cari</button>
+          <button type="button" click.delegate="reset()" class="btn btn-default">Reset</button>
+          <button type="button" click.delegate="exportToExcel()" class="btn btn-primary">Excel</button>
+        </div>
+      </div>
+    </form>
+
+    <br />
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th class="text-center" style="width: 45px;">No</th>
+            <th>No. SPB</th>
+            <th class="text-center">Tanggal Dokumen</th>
+            <th>Supplier</th>
+            <th>Pembuat Dokumen</th>
+            <th>Penyebab Terkunci</th>
+            <th>Dibuka Kunci Oleh</th>
+            <th class="text-center">Tanggal &amp; Jam Unlock</th>
+            <th class="text-center">Status</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr if.bind="!data || data.length === 0">
+            <td colspan="10" class="text-center text-muted">Tidak ada data aktivitas buka kunci</td>
+          </tr>
+          <tr repeat.for="item of data">
+            <td class="text-center">${$index + 1 + ((info.page - 1) * info.size)}</td>
+            <td>${item.DocumentNo || '-'}</td>
+            <td class="text-center">${formatDate(item.DocumentDate)}</td>
+            <td>${item.SupplierName || '-'}</td>
+            <td>${item.DocumentOwner || '-'}</td>
+            <td>${item.LockCause || '-'}</td>
+            <td><strong>${item.UnlockedBy || '-'}</strong></td>
+            <td class="text-center">${formatDateTime(item.ActivityDateUtc)}</td>
+            <td class="text-center">
+              <span class="label ${item.Action === 'LOCKED' ? 'label-danger' : 'label-success'}">${item.Action || 'UNLOCKED'}</span>
+            </td>
+            <td>${item.Remark || '-'}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-info text-center" if.bind="info.total > 0">
+      Menampilkan ${data.length} dari ${info.total} data
+    </div>
+    <pagination
+      if.bind="info.total > info.size"
+      info.bind="info"
+      change.delegate="changePage($event)"
+      id="pager">
+    </pagination>
+  </au-input-form>
+</template>
