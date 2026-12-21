@@ -107,6 +107,20 @@ module.exports = [
     },
   },
   {
+    route: "unit-payment-order/unlock-monitoring",
+    name: "unit-payment-order-unlock-monitoring",
+    moduleId: "./modules/expedition/unit-payment-order-unlock-monitoring/index",
+    nav: true,
+    title: "Monitoring Buka Kunci SPB",
+    auth: true,
+    settings: {
+      group: "finance",
+      subGroup: "monitoring",
+      permission: { E8: 1 },
+      iconClass: "fa fa-dashboard",
+    },
+  },
+  {
     route: "/expedition/purchasing-disposition-expedition",
     name: "purchasing-disposition-expedition",
     moduleId: "./modules/expedition/purchasing-disposition-expedition/index",
