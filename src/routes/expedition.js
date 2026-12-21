@@ -93,6 +93,20 @@ module.exports = [
     },
   },
   {
+    route: "unit-payment-order/unlock",
+    name: "unit-payment-order-unlock",
+    moduleId: "./modules/purchasing/unit-payment-order-unlock/index",
+    nav: true,
+    title: "Buka Kunci Surat Perintah Bayar",
+    auth: true,
+    settings: {
+      group: "finance",
+      subGroup: "ekspedisi spb",
+      permission: { E8: 1 },
+      iconClass: "fa fa-dashboard",
+    },
+  },
+  {
     route: "/expedition/purchasing-disposition-expedition",
     name: "purchasing-disposition-expedition",
     moduleId: "./modules/expedition/purchasing-disposition-expedition/index",
