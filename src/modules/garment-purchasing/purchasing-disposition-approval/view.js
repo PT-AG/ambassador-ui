@@ -7,6 +7,7 @@ import { RejectReason } from "./dialog-template/reject-reason";
 import moment from 'moment';
 import numeral from 'numeral';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 import XLSX from 'xlsx';
 
 numeral.defaultFormat("0,0.00");
@@ -476,4 +477,12 @@ export class View {
 
             alert('Preview not supported for this file type.');
         }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "DISPO_NI",
+            id: this.data.Id,
+            documentNo: this.data.DispositionNo
+        });
+    }
 }
