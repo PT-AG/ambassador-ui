@@ -3,6 +3,7 @@ import { Router } from 'aurelia-router';
 import { Service } from './service';
 import { RejectReason } from "./dialog-template/reject-reason";
 import { Dialog } from "../../../au-components/dialog/dialog";
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
 
 
@@ -18,6 +19,7 @@ export class View {
         this.hasApprove = false;
         this.hasReject= false;
         this.dialog = dialog;
+        this.hasActivityLog = true;
     }
 
     async activate(params) {
@@ -70,6 +72,14 @@ export class View {
                 this.error = e;
             });
         }
+        });
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "NI",
+            id: this.data.Id,
+            documentNo: this.data.inNo
         });
     }
 }

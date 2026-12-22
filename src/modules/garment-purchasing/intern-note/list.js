@@ -2,9 +2,11 @@ import { inject } from 'aurelia-framework';
 import { Service } from "./service";
 import { Router } from 'aurelia-router';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 var moment = require("moment");
 
-@inject(Router, Service)
+@inject(Router, Service, Dialog)
 export class List {
     dataToBePosted = [];
 
@@ -53,7 +55,7 @@ export class List {
         }
     ];
     
-    context = ["Rincian", "Cetak PDF"];
+    context = ["Rincian", "Cetak PDF", "Log Aktivitas"];
 
     loader = (info) => {
         var order = {};
@@ -89,9 +91,10 @@ export class List {
             });
     }
 
-    constructor(router, service) {
+    constructor(router, service, dialog) {
         this.service = service;
         this.router = router;
+        this.dialog = dialog;
     }
 
     create() {
@@ -108,6 +111,13 @@ export class List {
                 break;
             case "Cetak PDF":
                 this.service.getPdfById(data.Id);
+                break;
+            case "Log Aktivitas":
+                this.dialog.show(DocumentActivityLogModal, {
+                    documentType: "NI",
+                    id: data.Id,
+                    documentNo: data.inNo
+                });
                 break;
         }
     }

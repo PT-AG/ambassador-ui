@@ -4,14 +4,16 @@ import {Router} from 'aurelia-router';
 import moment from 'moment';
 import numeral from "numeral";
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 
-@inject(Router, Service)
+@inject(Router, Service, Dialog)
 export class List {
     dataToBePosted = [];
 
     info = { page: 1, keyword: '' };
 
-    context = ["Rincian", "Cetak PDF"]
+    context = ["Rincian", "Cetak PDF", "Log Aktivitas"]
 
     columns = [
         {
@@ -85,9 +87,10 @@ export class List {
             });
     }
 
-    constructor(router, service) {
+    constructor(router, service, dialog) {
         this.service = service;
         this.router = router;
+        this.dialog = dialog;
     }
 
     contextClickCallback(event) {
@@ -101,6 +104,13 @@ export class List {
                 break;
             case "Cetak PDF":
                 this.service.getPdfById(data.Id);
+                break;
+            case "Log Aktivitas":
+                this.dialog.show(DocumentActivityLogModal, {
+                    documentType: "DISPO_NI",
+                    id: data.Id,
+                    documentNo: data.DispositionNo
+                });
                 break;
         }
     }

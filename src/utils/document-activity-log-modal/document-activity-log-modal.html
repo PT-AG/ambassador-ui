@@ -1,0 +1,158 @@
+<template>
+  <style>
+    .dal-timeline {
+      list-style: none;
+      margin: 8px 0 0 0;
+      padding: 0;
+    }
+    .dal-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      padding-bottom: 18px;
+    }
+    .dal-item:last-child {
+      padding-bottom: 4px;
+    }
+    .dal-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 34px;
+      bottom: 0;
+      border-left: 1.5px dashed #86efac;
+    }
+    .dal-item.dal-pending:not(:last-child)::before,
+    .dal-item.dal-skipped:not(:last-child)::before {
+      border-left-color: #d1d5db;
+    }
+    .dal-item.dal-rejected:not(:last-child)::before {
+      border-left-color: #fca5a5;
+    }
+    .dal-icon-wrap {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+      background: #ffffff;
+      border: 1.5px dashed #86efac;
+      z-index: 1;
+    }
+    .dal-icon-inner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border: 1.5px solid #22c55e;
+      color: #22c55e;
+      background: #ffffff;
+    }
+    .dal-unlocked .dal-icon-wrap { border-color: #fcd34d; }
+    .dal-unlocked .dal-icon-inner { border-color: #d97706; color: #d97706; }
+    .dal-rejected .dal-icon-wrap { border-color: #fca5a5; }
+    .dal-rejected .dal-icon-inner { border-color: #dc2626; color: #dc2626; }
+    .dal-info .dal-icon-wrap { border-color: #93c5fd; }
+    .dal-info .dal-icon-inner { border-color: #2563eb; color: #2563eb; }
+    .dal-pending .dal-icon-wrap,
+    .dal-skipped .dal-icon-wrap { border-color: #d1d5db; }
+    .dal-pending .dal-icon-inner,
+    .dal-skipped .dal-icon-inner { border-color: #9ca3af; color: #9ca3af; }
+    .dal-body {
+      flex: 1;
+      min-width: 0;
+      padding-top: 1px;
+    }
+    .dal-actor {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .dal-pending .dal-actor,
+    .dal-skipped .dal-actor {
+      color: #6b7280;
+      font-weight: 600;
+      font-style: italic;
+    }
+    .dal-stage {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .dal-note {
+      font-size: 11.5px;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 2.5px solid #cbd5e1;
+      padding: 4px 8px;
+      margin-top: 4px;
+      border-radius: 2px;
+    }
+    .dal-rejected .dal-note {
+      background: #fef2f2;
+      border-left-color: #dc2626;
+      color: #991b1b;
+    }
+    .dal-date {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .dal-date i {
+      margin-right: 4px;
+    }
+  </style>
+
+  <ai-dialog style="width: 560px; max-width: 95vw;">
+    <ai-dialog-header>
+      <i class="fa fa-history" style="margin-right: 6px;"></i>
+      Log Aktivitas &mdash; <strong>${documentNo || '-'}</strong>
+    </ai-dialog-header>
+
+    <ai-dialog-body style="max-height: 70vh; overflow-y: auto; padding: 16px 20px;">
+      <div if.bind="loading" class="text-center text-muted" style="padding: 24px 0;">
+        <i class="fa fa-spinner fa-spin"></i> Memuat log aktivitas...
+      </div>
+
+      <div if.bind="!loading && errorMessage" class="alert alert-danger" style="margin-bottom: 0;">
+        ${errorMessage}
+      </div>
+
+      <div if.bind="!loading && !errorMessage && (!activities || activities.length === 0)" class="text-center text-muted" style="padding: 20px 0;">
+        Belum ada log aktivitas.
+      </div>
+
+      <ul if.bind="!loading && !errorMessage && activities && activities.length > 0" class="dal-timeline">
+        <li repeat.for="item of activities" class="dal-item ${getStatusClass(item.Status)}">
+          <div class="dal-icon-wrap">
+            <div class="dal-icon-inner">
+              <i class="fa ${getStatusIcon(item.Status)}"></i>
+            </div>
+          </div>
+          <div class="dal-body">
+            <div class="dal-actor">${item.Actor || '-'}</div>
+            <div class="dal-stage">${item.Stage || '-'}</div>
+            <div class="dal-note" if.bind="item.Note">${item.Note}</div>
+            <div class="dal-date" if.bind="item.ActionDateUtc">
+              <i class="fa fa-calendar-check-o"></i> Aksi: ${formatDateTime(item.ActionDateUtc)}
+            </div>
+            <div class="dal-date" if.bind="!item.ActionDateUtc && item.Status === 'PENDING'">
+              <i class="fa fa-clock-o"></i> Belum diproses
+            </div>
+          </div>
+        </li>
+      </ul>
+    </ai-dialog-body>
+
+    <ai-dialog-footer>
+      <button type="button" class="btn btn-default" click.trigger="controller.cancel()">Tutup</button>
+    </ai-dialog-footer>
+  </ai-dialog>
+</template>

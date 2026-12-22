@@ -5,6 +5,7 @@
 
         <div slot="actions" class="btn-group">
             <button class="btn btn-default" click.delegate="context.cancel($event)"     if.one-way="context.hasCancel">Kembali</button>
+            <button type="button" class="btn btn-info" click.delegate="context.showActivityLog()" if.one-way="context.hasActivityLog"><i class="fa fa-history"></i> Log Aktivitas</button>
           </div>
         <au-textbox 
             label="ID" 
