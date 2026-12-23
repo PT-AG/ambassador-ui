@@ -69,6 +69,14 @@ export class List {
             order: order
         };
 
+        this.saveState({
+            pageNumber: arg.page,
+            pageSize: arg.size,
+            searchText: info.search || "",
+            sortName: info.sort || "",
+            sortOrder: info.order || "asc"
+        });
+
         return this.service.search(arg)
             .then(result => {
                 var data = {}
@@ -95,9 +103,46 @@ export class List {
         this.service = service;
         this.router = router;
         this.dialog = dialog;
+        this._stateKey = "garment-intern-note-list-state";
+        this._keepStateOnLeave = false;
+        const saved = this.loadSavedState();
+        this.tableOptions = {
+            pageSize: saved.pageSize || 25,
+            pageNumber: saved.pageNumber || 1,
+            searchText: saved.searchText || ""
+        };
+        if (saved.sortName) {
+            this.tableOptions.sortName = saved.sortName;
+            this.tableOptions.sortOrder = saved.sortOrder || "asc";
+        }
+    }
+
+    loadSavedState() {
+        try {
+            const raw = sessionStorage.getItem(this._stateKey);
+            return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    saveState(state) {
+        try {
+            sessionStorage.setItem(this._stateKey, JSON.stringify(state));
+        } catch (e) { }
+    }
+
+    deactivate() {
+        if (!this._keepStateOnLeave) {
+            try {
+                sessionStorage.removeItem(this._stateKey);
+            } catch (e) { }
+        }
+        this._keepStateOnLeave = false;
     }
 
     create() {
+        this._keepStateOnLeave = true;
         this.router.navigateToRoute('create');
     }
 
@@ -106,6 +151,7 @@ export class List {
         var data = arg.data;
         switch (arg.name) {
             case "Rincian":
+                this._keepStateOnLeave = true;
                 const encoded = Base64Helper.encode(data.Id);
                 this.router.navigateToRoute('view', { id: encoded });
                 break;
