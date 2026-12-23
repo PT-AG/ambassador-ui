@@ -1280,4 +1280,18 @@ module.exports = [
             iconClass: "fa fa-dashboard"
         }
     },
+    {
+      route: "garment-production/cutting-assembly-integration",
+      name: "garment-production/cutting-assembly-integration",
+      moduleId: "modules/garment-production/cutting-assembly-integration/index",
+      nav: true,
+      title: "Cutting Assembly Order Integration",
+      auth: true,
+      settings: {
+          group: "g-production",
+          subGroup: "Dynamics 365 Integration",
+          permission: { "O73": 1 },
+          iconClass: "fa fa-dashboard"
+      }
+  },
 ];
