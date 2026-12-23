@@ -52,8 +52,15 @@ export class View {
         const hasPaymentVoucher = Boolean(this.data.DPPVATIsPaid || this.data.dppVATIsPaid)
             || Boolean(this.data.IsPphPaid || this.data.isPphPaid)
             || Boolean(this.data.IsCreatedVB || this.data.isCreatedVB);
+        const isDpDualPathTerm = (pt) => {
+            const norm = String(pt || "").trim().toUpperCase().replace(/\s+/g, "");
+            return norm === "DP+DP" || norm === "DP+BP" || norm === "DP(DOWNPAYMENT)+BP(BALANCEPAYMENT)";
+        };
         const isTTAfter = (this.data.items || []).some(it =>
-            (it.details || []).some(d => d.deliveryOrder && String(d.deliveryOrder.paymentType || "").toUpperCase() === "T/T AFTER")
+            (it.details || []).some(d => d.deliveryOrder && (
+                String(d.deliveryOrder.paymentType || "").toUpperCase() === "T/T AFTER" ||
+                isDpDualPathTerm(d.deliveryOrder.paymentType)
+            ))
         );
 
         const isRejectedByBudget = !this.data.IsApprovedBudget1

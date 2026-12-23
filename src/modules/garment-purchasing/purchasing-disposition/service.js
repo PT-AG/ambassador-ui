@@ -188,6 +188,10 @@ export function validateDispositionBeforeSave(data) {
         error.itemscount = "Detail item harus diisi";
     } else {
         const isTTAfter = safeData.PaymentType === "T/T AFTER";
+        const normPaymentType = String(safeData.PaymentType || "").trim().toUpperCase().replace(/\s+/g, "");
+        const isDpDualPath = normPaymentType === "DP+DP"
+            || normPaymentType === "DP+BP"
+            || normPaymentType === "DP(DOWNPAYMENT)+BP(BALANCEPAYMENT)";
         let hasItemError = false;
         const itemErrors = items.map(item => {
             const rowErr = {};
@@ -198,9 +202,21 @@ export function validateDispositionBeforeSave(data) {
                     ? "No Note Intern / EPO dan detail harus diisi"
                     : "No PO External dan detail harus diisi";
                 hasItemError = true;
-            } else if (!isTTAfter && !isBlank(item.INNo)) {
+            } else if (!isTTAfter && !isDpDualPath && !isBlank(item.INNo)) {
                 rowErr.Epo = `Nomor Nota Intern (${item.INNo}) tidak berlaku untuk tipe pembayaran ${safeData.PaymentType}`;
                 hasItemError = true;
+            } else if (isDpDualPath && item.IsDpDualPath && item.DpRemainingAmount !== undefined) {
+                const detailsTotal = item.Details.reduce((sum, d) => sum + (Number(d.PaidPrice) || 0), 0);
+                const itemTotal = detailsTotal + (Number(item.VatValue) || 0) + (Number(item.IncomeTaxValue) || 0);
+                const remaining = Number(item.DpRemainingAmount) || 0;
+                if (remaining <= 0.01) {
+                    rowErr.Epo = `PO ${item.EPONo} sudah lunas melalui kombinasi Disposisi & NI.`;
+                    hasItemError = true;
+                } else if (itemTotal > remaining + 0.01) {
+                    const fmt = (n) => Number(n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    rowErr.Epo = `Nominal Disposisi (${fmt(itemTotal)}) melebihi sisa belum dibayar (${fmt(remaining)}) setelah pembayaran Disposisi & NI sebelumnya.`;
+                    hasItemError = true;
+                }
             }
             return rowErr;
         });

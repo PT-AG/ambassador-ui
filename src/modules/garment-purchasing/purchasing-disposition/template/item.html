@@ -85,6 +85,9 @@
     </tr>
     <tr show.bind="isShowing">
         <td colspan="9">
+            <div class="alert alert-info" if.bind="dpDualPathNotice" style="margin-bottom: 8px; padding: 6px 12px;">
+                <i class="fa fa-info-circle"></i> <strong>${dpDualPathNotice}</strong>
+            </div>
             <au-collection 
                 items.bind="data.Details" 
                 errors.bind="error.Details"

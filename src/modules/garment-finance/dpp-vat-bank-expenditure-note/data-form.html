@@ -104,6 +104,10 @@
                        item-template="modules/garment-finance/dpp-vata-bank-expenditure-note/templates/item-view">
         </au-collection> -->
 
+        <div class="alert alert-info" if.bind="dpDualPathNotice" style="margin-bottom: 10px;">
+            <i class="fa fa-info-circle"></i> <strong>${dpDualPathNotice}</strong>
+        </div>
+
         <au-collection show.bind="supplier && currency"
                        view-model.ref="ItemsCollection"
                        items.bind="data.Items"
