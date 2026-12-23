@@ -44,4 +44,12 @@ export class Service extends RestService {
         let endpoint = `${serviceUri}/posting`;
         return super.put(endpoint, data);
     }
+
+    getPaidByInternalNotes(internalNoteIds, excludeId) {
+        const ids = (internalNoteIds || []).filter(Boolean).join(',');
+        if (!ids) return Promise.resolve({});
+        let endpoint = `${serviceUri}/paid-by-internal-notes?internalNoteIds=${encodeURIComponent(ids)}`;
+        if (excludeId) endpoint += `&excludeId=${encodeURIComponent(excludeId)}`;
+        return super.get(endpoint);
+    }
 }

@@ -96,9 +96,72 @@ export class DataForm {
 
         this.typingAmount = null;
         this.typingOtherExpense = null;
+        this.dpDualPathNotice = "";
         this.data.Amount = this.data.Amount || 0;
         this.data.OtherExpense = this.data.OtherExpense || 0;
         this.lastOtherExpense = this.data.OtherExpense;
+
+        if (!this.readOnly && this.data.Items && this.data.Items.length > 0) {
+            this.enrichDpPaymentInfo();
+        }
+    }
+
+    async enrichDpPaymentInfo() {
+        const items = (this.data && this.data.Items) || [];
+        const ids = Array.from(new Set(items.map(it => it.InternalNote && it.InternalNote.Id).filter(Boolean)));
+        if (ids.length === 0) {
+            this.dpDualPathNotice = "";
+            return;
+        }
+        try {
+            const [summaries, otherPaidMap] = await Promise.all([
+                this.purchasingService.getDpPaymentSummary(ids).catch(() => []),
+                this.service.getPaidByInternalNotes(ids, this.data.Id || null).catch(() => ({}))
+            ]);
+            const summaryMap = {};
+            (summaries || []).forEach(s => { summaryMap[s.InternalNoteId] = s; });
+            const paidMap = otherPaidMap || {};
+
+            for (let it of items) {
+                const niId = it.InternalNote && it.InternalNote.Id;
+                const sum = niId ? summaryMap[niId] : null;
+                if (sum && sum.IsDpDualPath) {
+                    const niTotal = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
+                    const dispoPaid = Number(sum.DispositionPaidAmount) || 0;
+                    const otherNiPaid = Number(paidMap[niId]) || 0;
+                    it.IsDpDualPath = true;
+                    it.DispositionPaidAmount = dispoPaid;
+                    it.OtherNIPaidAmount = otherNiPaid;
+                    it.DpRemainingAmount = Math.max(0, Math.round((niTotal - (dispoPaid + otherNiPaid)) * 100) / 100);
+                } else {
+                    it.IsDpDualPath = false;
+                    it.DispositionPaidAmount = 0;
+                    it.OtherNIPaidAmount = 0;
+                    it.DpRemainingAmount = null;
+                }
+            }
+            this.updateDpDualPathNotice();
+        } catch (e) {
+            this.dpDualPathNotice = "";
+        }
+    }
+
+    updateDpDualPathNotice() {
+        const items = ((this.data && this.data.Items) || []).filter(it => it.Select && it.IsDpDualPath);
+        if (items.length === 0) {
+            this.dpDualPathNotice = "";
+            return;
+        }
+        const fmt = (n) => numeral(Number(n) || 0).format("0,000.00");
+        const lines = items.map(it => {
+            const no = (it.InternalNote && it.InternalNote.DocumentNo) || "-";
+            const total = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
+            const dispo = it.DispositionPaidAmount || 0;
+            const niPrev = it.OtherNIPaidAmount || 0;
+            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - dispo - niPrev);
+            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | NI sebelumnya ${fmt(niPrev)} | Sisa Maks ${fmt(rem)}`;
+        });
+        this.dpDualPathNotice = `Jalur DP+DP / DP+BP aktif — default Pembayaran Keluar diisi Sisa Belum Dibayar (boleh diedit lebih kecil, tidak boleh melebihi sisa): ${lines.join(" ; ")}`;
     }
 
     onCheckAll(event) {
@@ -191,18 +254,27 @@ export class DataForm {
                         let anyInvoiceSelected = invoices.some(inv => inv.SelectInvoice);
 
                         if (allInvoicesSelected || !anyInvoiceSelected) {
-                            totalAmount += niTotal;
-                            item.OutstandingAmount = 0;
+                            const maxPayable = item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined
+                                ? item.DpRemainingAmount
+                                : niTotal;
+                            totalAmount += maxPayable;
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                         } else {
                             let dppTotal = item.InternalNote.DPP || invoices.reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
                             let selectedDpp = invoices.filter(inv => inv.SelectInvoice).reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
                             let paid = dppTotal > 0 ? Math.round((selectedDpp / dppTotal) * niTotal * 100) / 100 : selectedDpp;
+                            if (item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined) {
+                                paid = Math.min(paid, item.DpRemainingAmount);
+                            }
                             totalAmount += paid;
-                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - paid) * 100) / 100);
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - paid) * 100) / 100);
                         }
                     } else {
-                        totalAmount += niTotal;
-                        item.OutstandingAmount = 0;
+                        const maxPayable = item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined
+                            ? item.DpRemainingAmount
+                            : niTotal;
+                        totalAmount += maxPayable;
+                        item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                     }
                 } else if (hasInvoices && invoices.some(inv => inv.SelectInvoice)) {
                     hasSelection = true;
@@ -227,6 +299,7 @@ export class DataForm {
         } else if (!this.readOnly) {
             this.data.Amount = 0;
         }
+        this.updateDpDualPathNotice();
     }
 
     get bankLoader() {
@@ -299,6 +372,7 @@ export class DataForm {
                     });
                     this.data.Items = this.data.Items.concat(items);
                 }
+                await this.enrichDpPaymentInfo();
             }
             if (this.bankCurrency == "IDR" && this.currencyCodeValue != "IDR" && this.currencyCodeValue != null && !this.readOnly) {
                 this.sameCurrency = false;

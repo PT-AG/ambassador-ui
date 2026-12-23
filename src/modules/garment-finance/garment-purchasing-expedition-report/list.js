@@ -35,7 +35,7 @@ export class List {
         rowspan: 2,
         sortable: true,
       },
-      { title: "Jumlah", colspan: 4 },
+      { title: "Jumlah", colspan: 7 },
       {
         field: "PaymentType",
         title: "Tipe Bayar",
@@ -130,6 +130,33 @@ export class List {
         title: "Total",
         formatter: function (value, data, index) {
           return value ? numeral(value).format("0,000.00") : "-";
+        },
+        sortable: true,
+        align: "right",
+      },
+      {
+        field: "PaidViaNI",
+        title: "Dibayar NI",
+        formatter: function (value, data, index) {
+          return value ? numeral(value).format("0,000.00") : "-";
+        },
+        sortable: true,
+        align: "right",
+      },
+      {
+        field: "PaidViaDisposition",
+        title: "Dibayar Disposisi",
+        formatter: function (value, data, index) {
+          return value ? numeral(value).format("0,000.00") : "-";
+        },
+        sortable: true,
+        align: "right",
+      },
+      {
+        field: "RemainingAmount",
+        title: "Sisa",
+        formatter: function (value, data, index) {
+          return numeral(value || 0).format("0,000.00");
         },
         sortable: true,
         align: "right",
