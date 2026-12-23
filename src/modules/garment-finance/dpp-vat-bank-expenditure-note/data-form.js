@@ -353,8 +353,14 @@ export class DataForm {
                     });
 
                 if (newItems) {
+                    const isSameNote = (a, b) =>
+                        Boolean(a && b && a.InternalNote && b.InternalNote && (
+                            (a.InternalNote.Id && b.InternalNote.Id && a.InternalNote.Id == b.InternalNote.Id) ||
+                            (a.InternalNote.DocumentNo && b.InternalNote.DocumentNo && a.InternalNote.DocumentNo === b.InternalNote.DocumentNo)
+                        ));
+
                     this.data.Items = this.data.Items.map((item) => {
-                        var newItem = newItems.find((element => element.InternalNote.Id == item.InternalNote.Id));
+                        var newItem = newItems.find((element) => isSameNote(item, element));
 
                         if (newItem) {
                             let existingIds = (item.InternalNote.Items || []).map(i => i.Invoice && i.Invoice.Id);
@@ -363,13 +369,9 @@ export class DataForm {
                         }
 
                         return item;
-                    })
-
-                    let items = newItems.filter((element) => {
-                        let exist = this.data.Items.find((item) => item.InternalNote.Id == element.InternalNote.Id);
-
-                        return !exist
                     });
+
+                    let items = newItems.filter((element) => !this.data.Items.some((item) => isSameNote(item, element)));
                     this.data.Items = this.data.Items.concat(items);
                 }
                 await this.enrichDpPaymentInfo();
@@ -405,8 +407,14 @@ export class DataForm {
                     });
 
                 if (newItems) {
+                    const isSameNote = (a, b) =>
+                        Boolean(a && b && a.InternalNote && b.InternalNote && (
+                            (a.InternalNote.Id && b.InternalNote.Id && a.InternalNote.Id == b.InternalNote.Id) ||
+                            (a.InternalNote.DocumentNo && b.InternalNote.DocumentNo && a.InternalNote.DocumentNo === b.InternalNote.DocumentNo)
+                        ));
+
                     this.data.Items = this.data.Items.map((item) => {
-                        var newItem = newItems.find((element => element.InternalNote.Id == item.InternalNote.Id));
+                        var newItem = newItems.find((element) => isSameNote(item, element));
 
                         if (newItem) {
                             let existingIds = (item.InternalNote.Items || []).map(i => i.Invoice && i.Invoice.Id);
@@ -415,13 +423,9 @@ export class DataForm {
                         }
 
                         return item;
-                    })
-
-                    let items = newItems.filter((element) => {
-                        let exist = this.data.Items.find((item) => item.InternalNote.Id == element.InternalNote.Id);
-
-                        return !exist
                     });
+
+                    let items = newItems.filter((element) => !this.data.Items.some((item) => isSameNote(item, element)));
                     this.data.Items = this.data.Items.concat(items);
                 }
 
