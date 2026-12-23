@@ -97,11 +97,12 @@ export class DataForm {
         this.typingAmount = null;
         this.typingOtherExpense = null;
         this.dpDualPathNotice = "";
+        this.dpDualPathSettled = false;
         this.data.Amount = this.data.Amount || 0;
         this.data.OtherExpense = this.data.OtherExpense || 0;
         this.lastOtherExpense = this.data.OtherExpense;
 
-        if (!this.readOnly && this.data.Items && this.data.Items.length > 0) {
+        if (this.data.Items && this.data.Items.length > 0) {
             this.enrichDpPaymentInfo();
         }
     }
@@ -114,9 +115,10 @@ export class DataForm {
             return;
         }
         try {
+            const excludeId = this.readOnly ? null : (this.data.Id || null);
             const [summaries, otherPaidMap] = await Promise.all([
                 this.purchasingService.getDpPaymentSummary(ids).catch(() => []),
-                this.service.getPaidByInternalNotes(ids, this.data.Id || null).catch(() => ({}))
+                this.service.getPaidByInternalNotes(ids, excludeId).catch(() => ({}))
             ]);
             const summaryMap = {};
             (summaries || []).forEach(s => { summaryMap[s.InternalNoteId] = s; });
@@ -147,21 +149,36 @@ export class DataForm {
     }
 
     updateDpDualPathNotice() {
-        const items = ((this.data && this.data.Items) || []).filter(it => it.Select && it.IsDpDualPath);
+        const items = ((this.data && this.data.Items) || []).filter(it => (this.readOnly || it.Select) && it.IsDpDualPath);
         if (items.length === 0) {
             this.dpDualPathNotice = "";
+            this.dpDualPathSettled = false;
             return;
         }
         const fmt = (n) => numeral(Number(n) || 0).format("0,000.00");
+        let allSettled = true;
         const lines = items.map(it => {
             const no = (it.InternalNote && it.InternalNote.DocumentNo) || "-";
             const total = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
             const dispo = it.DispositionPaidAmount || 0;
-            const niPrev = it.OtherNIPaidAmount || 0;
-            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - dispo - niPrev);
-            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | NI sebelumnya ${fmt(niPrev)} | Sisa Maks ${fmt(rem)}`;
+            const niPaid = it.OtherNIPaidAmount || 0;
+            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - dispo - niPaid);
+            if (rem > 0.01) {
+                allSettled = false;
+            }
+            if (this.readOnly) {
+                return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | Pembayaran NI ${fmt(niPaid)} | Sisa Gabungan ${fmt(rem)}`;
+            }
+            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | NI sebelumnya ${fmt(niPaid)} | Sisa Maks ${fmt(rem)}`;
         });
-        this.dpDualPathNotice = `Jalur DP+DP / DP+BP aktif — default Pembayaran Keluar diisi Sisa Belum Dibayar (boleh diedit lebih kecil, tidak boleh melebihi sisa): ${lines.join(" ; ")}`;
+        if (this.readOnly) {
+            this.dpDualPathSettled = allSettled;
+            const statusLabel = allSettled ? "LUNAS" : "BELUM LUNAS";
+            this.dpDualPathNotice = `Jalur DP+DP / DP+BP (${statusLabel}) — ${lines.join(" ; ")} (kolom Total Outstanding hanya sisa dari voucher NI ini)`;
+        } else {
+            this.dpDualPathSettled = false;
+            this.dpDualPathNotice = `Jalur DP+DP / DP+BP aktif — default Pembayaran Keluar diisi Sisa Belum Dibayar (boleh diedit lebih kecil, tidak boleh melebihi sisa): ${lines.join(" ; ")}`;
+        }
     }
 
     onCheckAll(event) {
