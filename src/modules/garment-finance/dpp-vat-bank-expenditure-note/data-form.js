@@ -130,14 +130,21 @@ export class DataForm {
                 if (sum && sum.IsDpDualPath) {
                     const niTotal = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
                     const dispoPaid = Number(sum.DispositionPaidAmount) || 0;
+                    const dispoCreated = Math.max(dispoPaid, Number(sum.DispositionCreatedAmount) || 0);
+                    const dispoPending = Math.max(0, Math.round((dispoCreated - dispoPaid) * 100) / 100);
                     const otherNiPaid = Number(paidMap[niId]) || 0;
+                    const deductedDispo = this.readOnly ? dispoPaid : dispoCreated;
                     it.IsDpDualPath = true;
                     it.DispositionPaidAmount = dispoPaid;
+                    it.DispositionCreatedAmount = dispoCreated;
+                    it.DispositionPendingAmount = dispoPending;
                     it.OtherNIPaidAmount = otherNiPaid;
-                    it.DpRemainingAmount = Math.max(0, Math.round((niTotal - (dispoPaid + otherNiPaid)) * 100) / 100);
+                    it.DpRemainingAmount = Math.max(0, Math.round((niTotal - (deductedDispo + otherNiPaid)) * 100) / 100);
                 } else {
                     it.IsDpDualPath = false;
                     it.DispositionPaidAmount = 0;
+                    it.DispositionCreatedAmount = 0;
+                    it.DispositionPendingAmount = 0;
                     it.OtherNIPaidAmount = 0;
                     it.DpRemainingAmount = null;
                 }
@@ -161,20 +168,23 @@ export class DataForm {
             const no = (it.InternalNote && it.InternalNote.DocumentNo) || "-";
             const total = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
             const dispo = it.DispositionPaidAmount || 0;
+            const dispoPending = it.DispositionPendingAmount || 0;
             const niPaid = it.OtherNIPaidAmount || 0;
-            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - dispo - niPaid);
+            const pendingText = dispoPending > 0.01 ? ` | Disposisi proses ${fmt(dispoPending)}` : "";
+            const deductedDispo = this.readOnly ? dispo : Math.max(dispo, it.DispositionCreatedAmount || 0);
+            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - deductedDispo - niPaid);
             if (rem > 0.01) {
                 allSettled = false;
             }
             if (this.readOnly) {
-                return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | Pembayaran NI ${fmt(niPaid)} | Sisa Gabungan ${fmt(rem)}`;
+                return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)}${pendingText} | Pembayaran NI ${fmt(niPaid)} | Sisa Gabungan ${fmt(rem)}`;
             }
-            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)} | NI sebelumnya ${fmt(niPaid)} | Sisa Maks ${fmt(rem)}`;
+            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)}${pendingText} | NI sebelumnya ${fmt(niPaid)} | Sisa Maks ${fmt(rem)}`;
         });
         if (this.readOnly) {
             this.dpDualPathSettled = allSettled;
             const statusLabel = allSettled ? "LUNAS" : "BELUM LUNAS";
-            this.dpDualPathNotice = `Jalur DP+DP / DP+BP (${statusLabel}) — ${lines.join(" ; ")} (kolom Total Outstanding hanya sisa dari voucher NI ini)`;
+            this.dpDualPathNotice = `Jalur DP+DP / DP+BP (${statusLabel}) — ${lines.join(" ; ")}`;
         } else {
             this.dpDualPathSettled = false;
             this.dpDualPathNotice = `Jalur DP+DP / DP+BP aktif — default Pembayaran Keluar diisi Sisa Belum Dibayar (boleh diedit lebih kecil, tidak boleh melebihi sisa): ${lines.join(" ; ")}`;
@@ -275,7 +285,8 @@ export class DataForm {
                                 ? item.DpRemainingAmount
                                 : niTotal;
                             totalAmount += maxPayable;
-                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
+                            const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                         } else {
                             let dppTotal = item.InternalNote.DPP || invoices.reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
                             let selectedDpp = invoices.filter(inv => inv.SelectInvoice).reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
@@ -284,14 +295,16 @@ export class DataForm {
                                 paid = Math.min(paid, item.DpRemainingAmount);
                             }
                             totalAmount += paid;
-                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - paid) * 100) / 100);
+                            const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - paid) * 100) / 100);
                         }
                     } else {
                         const maxPayable = item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined
                             ? item.DpRemainingAmount
                             : niTotal;
                         totalAmount += maxPayable;
-                        item.OutstandingAmount = Math.max(0, Math.round((niTotal - (item.DispositionPaidAmount || 0) - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
+                        const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                        item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                     }
                 } else if (hasInvoices && invoices.some(inv => inv.SelectInvoice)) {
                     hasSelection = true;
