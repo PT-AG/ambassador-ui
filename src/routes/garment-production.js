@@ -1304,7 +1304,7 @@ module.exports = [
       settings: {
             group: "g-production",
             subGroup: "Dynamics 365 Integration",
-            permission: { "O73": 1 },
+            permission: { "O74": 1 },
             iconClass: "fa fa-dashboard"
         }
     },
