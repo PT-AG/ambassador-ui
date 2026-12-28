@@ -96,9 +96,99 @@ export class DataForm {
 
         this.typingAmount = null;
         this.typingOtherExpense = null;
+        this.dpDualPathNotice = "";
+        this.dpDualPathSettled = false;
         this.data.Amount = this.data.Amount || 0;
         this.data.OtherExpense = this.data.OtherExpense || 0;
         this.lastOtherExpense = this.data.OtherExpense;
+
+        if (this.data.Items && this.data.Items.length > 0) {
+            this.enrichDpPaymentInfo();
+        }
+    }
+
+    async enrichDpPaymentInfo() {
+        const items = (this.data && this.data.Items) || [];
+        const ids = Array.from(new Set(items.map(it => it.InternalNote && it.InternalNote.Id).filter(Boolean)));
+        if (ids.length === 0) {
+            this.dpDualPathNotice = "";
+            return;
+        }
+        try {
+            const excludeId = this.readOnly ? null : (this.data.Id || null);
+            const [summaries, otherPaidMap] = await Promise.all([
+                this.purchasingService.getDpPaymentSummary(ids).catch(() => []),
+                this.service.getPaidByInternalNotes(ids, excludeId).catch(() => ({}))
+            ]);
+            const summaryMap = {};
+            (summaries || []).forEach(s => { summaryMap[s.InternalNoteId] = s; });
+            const paidMap = otherPaidMap || {};
+
+            for (let it of items) {
+                const niId = it.InternalNote && it.InternalNote.Id;
+                const sum = niId ? summaryMap[niId] : null;
+                if (sum && sum.IsDpDualPath) {
+                    const niTotal = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
+                    const dispoPaid = Number(sum.DispositionPaidAmount) || 0;
+                    const dispoCreated = Math.max(dispoPaid, Number(sum.DispositionCreatedAmount) || 0);
+                    const dispoPending = Math.max(0, Math.round((dispoCreated - dispoPaid) * 100) / 100);
+                    const otherNiPaid = Number(paidMap[niId]) || 0;
+                    const deductedDispo = this.readOnly ? dispoPaid : dispoCreated;
+                    it.IsDpDualPath = true;
+                    it.DispositionPaidAmount = dispoPaid;
+                    it.DispositionCreatedAmount = dispoCreated;
+                    it.DispositionPendingAmount = dispoPending;
+                    it.OtherNIPaidAmount = otherNiPaid;
+                    it.DpRemainingAmount = Math.max(0, Math.round((niTotal - (deductedDispo + otherNiPaid)) * 100) / 100);
+                } else {
+                    it.IsDpDualPath = false;
+                    it.DispositionPaidAmount = 0;
+                    it.DispositionCreatedAmount = 0;
+                    it.DispositionPendingAmount = 0;
+                    it.OtherNIPaidAmount = 0;
+                    it.DpRemainingAmount = null;
+                }
+            }
+            this.updateDpDualPathNotice();
+        } catch (e) {
+            this.dpDualPathNotice = "";
+        }
+    }
+
+    updateDpDualPathNotice() {
+        const items = ((this.data && this.data.Items) || []).filter(it => (this.readOnly || it.Select) && it.IsDpDualPath);
+        if (items.length === 0) {
+            this.dpDualPathNotice = "";
+            this.dpDualPathSettled = false;
+            return;
+        }
+        const fmt = (n) => numeral(Number(n) || 0).format("0,000.00");
+        let allSettled = true;
+        const lines = items.map(it => {
+            const no = (it.InternalNote && it.InternalNote.DocumentNo) || "-";
+            const total = (it.InternalNote && it.InternalNote.TotalAmount) || 0;
+            const dispo = it.DispositionPaidAmount || 0;
+            const dispoPending = it.DispositionPendingAmount || 0;
+            const niPaid = it.OtherNIPaidAmount || 0;
+            const pendingText = dispoPending > 0.01 ? ` | Disposisi proses ${fmt(dispoPending)}` : "";
+            const deductedDispo = this.readOnly ? dispo : Math.max(dispo, it.DispositionCreatedAmount || 0);
+            const rem = it.DpRemainingAmount !== null && it.DpRemainingAmount !== undefined ? it.DpRemainingAmount : Math.max(0, total - deductedDispo - niPaid);
+            if (rem > 0.01) {
+                allSettled = false;
+            }
+            if (this.readOnly) {
+                return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)}${pendingText} | Pembayaran NI ${fmt(niPaid)} | Sisa Gabungan ${fmt(rem)}`;
+            }
+            return `${no}: Total ${fmt(total)} | Disposisi ${fmt(dispo)}${pendingText} | NI sebelumnya ${fmt(niPaid)} | Sisa Maks ${fmt(rem)}`;
+        });
+        if (this.readOnly) {
+            this.dpDualPathSettled = allSettled;
+            const statusLabel = allSettled ? "LUNAS" : "BELUM LUNAS";
+            this.dpDualPathNotice = `Jalur DP+DP / DP+BP (${statusLabel}) — ${lines.join(" ; ")}`;
+        } else {
+            this.dpDualPathSettled = false;
+            this.dpDualPathNotice = `Jalur DP+DP / DP+BP aktif — default Pembayaran Keluar diisi Sisa Belum Dibayar (boleh diedit lebih kecil, tidak boleh melebihi sisa): ${lines.join(" ; ")}`;
+        }
     }
 
     onCheckAll(event) {
@@ -191,18 +281,30 @@ export class DataForm {
                         let anyInvoiceSelected = invoices.some(inv => inv.SelectInvoice);
 
                         if (allInvoicesSelected || !anyInvoiceSelected) {
-                            totalAmount += niTotal;
-                            item.OutstandingAmount = 0;
+                            const maxPayable = item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined
+                                ? item.DpRemainingAmount
+                                : niTotal;
+                            totalAmount += maxPayable;
+                            const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                         } else {
                             let dppTotal = item.InternalNote.DPP || invoices.reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
                             let selectedDpp = invoices.filter(inv => inv.SelectInvoice).reduce((acc, inv) => acc + ((inv.Invoice && inv.Invoice.Amount) ? inv.Invoice.Amount : 0), 0);
                             let paid = dppTotal > 0 ? Math.round((selectedDpp / dppTotal) * niTotal * 100) / 100 : selectedDpp;
+                            if (item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined) {
+                                paid = Math.min(paid, item.DpRemainingAmount);
+                            }
                             totalAmount += paid;
-                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - paid) * 100) / 100);
+                            const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                            item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - paid) * 100) / 100);
                         }
                     } else {
-                        totalAmount += niTotal;
-                        item.OutstandingAmount = 0;
+                        const maxPayable = item.IsDpDualPath && item.DpRemainingAmount !== null && item.DpRemainingAmount !== undefined
+                            ? item.DpRemainingAmount
+                            : niTotal;
+                        totalAmount += maxPayable;
+                        const committedDispo = Math.max(item.DispositionPaidAmount || 0, item.DispositionCreatedAmount || 0);
+                        item.OutstandingAmount = Math.max(0, Math.round((niTotal - committedDispo - (item.OtherNIPaidAmount || 0) - maxPayable) * 100) / 100);
                     }
                 } else if (hasInvoices && invoices.some(inv => inv.SelectInvoice)) {
                     hasSelection = true;
@@ -227,6 +329,7 @@ export class DataForm {
         } else if (!this.readOnly) {
             this.data.Amount = 0;
         }
+        this.updateDpDualPathNotice();
     }
 
     get bankLoader() {
@@ -280,8 +383,14 @@ export class DataForm {
                     });
 
                 if (newItems) {
+                    const isSameNote = (a, b) =>
+                        Boolean(a && b && a.InternalNote && b.InternalNote && (
+                            (a.InternalNote.Id && b.InternalNote.Id && a.InternalNote.Id == b.InternalNote.Id) ||
+                            (a.InternalNote.DocumentNo && b.InternalNote.DocumentNo && a.InternalNote.DocumentNo === b.InternalNote.DocumentNo)
+                        ));
+
                     this.data.Items = this.data.Items.map((item) => {
-                        var newItem = newItems.find((element => element.InternalNote.Id == item.InternalNote.Id));
+                        var newItem = newItems.find((element) => isSameNote(item, element));
 
                         if (newItem) {
                             let existingIds = (item.InternalNote.Items || []).map(i => i.Invoice && i.Invoice.Id);
@@ -290,15 +399,12 @@ export class DataForm {
                         }
 
                         return item;
-                    })
-
-                    let items = newItems.filter((element) => {
-                        let exist = this.data.Items.find((item) => item.InternalNote.Id == element.InternalNote.Id);
-
-                        return !exist
                     });
+
+                    let items = newItems.filter((element) => !this.data.Items.some((item) => isSameNote(item, element)));
                     this.data.Items = this.data.Items.concat(items);
                 }
+                await this.enrichDpPaymentInfo();
             }
             if (this.bankCurrency == "IDR" && this.currencyCodeValue != "IDR" && this.currencyCodeValue != null && !this.readOnly) {
                 this.sameCurrency = false;
@@ -331,8 +437,14 @@ export class DataForm {
                     });
 
                 if (newItems) {
+                    const isSameNote = (a, b) =>
+                        Boolean(a && b && a.InternalNote && b.InternalNote && (
+                            (a.InternalNote.Id && b.InternalNote.Id && a.InternalNote.Id == b.InternalNote.Id) ||
+                            (a.InternalNote.DocumentNo && b.InternalNote.DocumentNo && a.InternalNote.DocumentNo === b.InternalNote.DocumentNo)
+                        ));
+
                     this.data.Items = this.data.Items.map((item) => {
-                        var newItem = newItems.find((element => element.InternalNote.Id == item.InternalNote.Id));
+                        var newItem = newItems.find((element) => isSameNote(item, element));
 
                         if (newItem) {
                             let existingIds = (item.InternalNote.Items || []).map(i => i.Invoice && i.Invoice.Id);
@@ -341,13 +453,9 @@ export class DataForm {
                         }
 
                         return item;
-                    })
-
-                    let items = newItems.filter((element) => {
-                        let exist = this.data.Items.find((item) => item.InternalNote.Id == element.InternalNote.Id);
-
-                        return !exist
                     });
+
+                    let items = newItems.filter((element) => !this.data.Items.some((item) => isSameNote(item, element)));
                     this.data.Items = this.data.Items.concat(items);
                 }
 

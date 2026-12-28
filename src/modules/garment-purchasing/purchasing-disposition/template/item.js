@@ -147,7 +147,12 @@ export class PurchasingDispositionItem {
                 this.vatValueView = 0;
                 this.dppValue = 0;
                 this.data.EPOId = this.selectedEPO.Id || this.data.EPOId;
-                this.data.INNo = null;
+                this.data.IsDpDualPath = Boolean(this.selectedEPO.IsDpDualPath);
+                this.data.INNo = this.data.IsDpDualPath ? (this.selectedEPO.INNo || null) : null;
+                this.data.TotalOrderAmount = Number(this.selectedEPO.TotalOrderAmount || 0);
+                this.data.NIPaidAmount = Number(this.selectedEPO.NIPaidAmount || 0);
+                this.data.DpRemainingAmount = Number(this.selectedEPO.DpRemainingAmount || 0);
+                this.updateDpDualPathNotice();
                 this.data.EPONo = this.selectedEPO.Id ? this.selectedEPO.EPONo : this.data.EPONo;
                 this.data.IsUseVat = this.selectedEPO.Id ? this.selectedEPO.IsUseVat : this.data.IsUseVat;
                 this.data.IsPayVAT = this.selectedEPO.Id ? this.selectedEPO.IsPayVAT : this.data.IsPayVAT;
@@ -186,8 +191,21 @@ export class PurchasingDispositionItem {
                 }
 
                 var details = [];
-                for (var item of this.selectedEPO.Items) {
-                    var qtyRemains = item.DealQuantity - item.DispositionQuantityCreated;
+                var itemsList = this.selectedEPO.Items || [];
+                var epoGrossTotal = itemsList.reduce((acc, it) => acc + (Number(it.DealQuantity || 0) * Number(it.PricePerDealUnit || 0)), 0);
+                for (var item of itemsList) {
+                    var itemGross = Number(item.DealQuantity || 0) * Number(item.PricePerDealUnit || 0);
+                    var itemShare = epoGrossTotal > 0 ? (itemGross / epoGrossTotal) : 1;
+                    var niPaidQty = 0;
+                    if (this.data.IsDpDualPath && this.data.NIPaidAmount > 0 && item.PricePerDealUnit > 0) {
+                        niPaidQty = Math.min(item.DealQuantity, (this.data.NIPaidAmount * itemShare) / item.PricePerDealUnit);
+                    }
+                    var qtyRemains = Math.max(0, item.DealQuantity - item.DispositionQuantityCreated - niPaidQty);
+                    var defaultPaidPrice = parseFloat((item.PricePerDealUnit * qtyRemains).toFixed(3));
+                    if (this.data.IsDpDualPath && this.data.DpRemainingAmount >= 0 && itemsList.length === 1) {
+                        defaultPaidPrice = Math.min(defaultPaidPrice, this.data.DpRemainingAmount);
+                    }
+                    var defaultQtyPaid = item.PricePerDealUnit > 0 ? (defaultPaidPrice / item.PricePerDealUnit) : qtyRemains;
                     var OverQty = 0;
                     if (qtyRemains < 0) {
                         OverQty = (qtyRemains / item.DealQuantity) * 100;
@@ -195,6 +213,10 @@ export class PurchasingDispositionItem {
                         OverQty = 0;
                     }
 
+
+                    var rawQtyRemains = item.DealQuantity - item.DispositionQuantityCreated - niPaidQty - defaultQtyPaid;
+                    var roundedQtyRemains = Math.round(rawQtyRemains * 100) / 100;
+                    var cleanQtyRemains = Math.abs(roundedQtyRemains) < 0.0001 ? 0 : Math.max(0, roundedQtyRemains);
 
                     details.push({
                         ROId: 0,
@@ -207,11 +229,12 @@ export class PurchasingDispositionItem {
                         UnitName: item.Unit ? item.UnitName : "",
                         QTYOrder: item.DealQuantity,
                         QTYUnit: item.DealUom.Unit,
-                        QTYRemains: qtyRemains - qtyRemains,
+                        NIPaidQty: niPaidQty,
+                        QTYRemains: cleanQtyRemains,
                         PricePerQTY: item.PricePerDealUnit,
                         PriceTotal: parseFloat(item.PricePerDealUnit * qtyRemains).toFixed(3),
-                        QTYPaid: qtyRemains,
-                        PaidPrice: parseFloat(item.PricePerDealUnit * qtyRemains).toFixed(3),
+                        QTYPaid: parseFloat(defaultQtyPaid.toFixed(4)),
+                        PaidPrice: parseFloat(defaultPaidPrice.toFixed(2)),
                         PercentageOverQTY: OverQty < 0 ? 0 : OverQty,
                         UnitId: item.UnitId,
                         UnitCode: item.UnitCode,
@@ -334,6 +357,16 @@ export class PurchasingDispositionItem {
     detailChanged(e) {
         console.log("detttailchanged");
         this.GetTax();
+    }
+
+    updateDpDualPathNotice() {
+        if (!this.data || !this.data.IsDpDualPath) {
+            this.dpDualPathNotice = "";
+            return;
+        }
+        const fmt = (n) => Number(n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const niLabel = this.data.INNo ? ` (${this.data.INNo})` : "";
+        this.dpDualPathNotice = `DP Dual-Path${niLabel}: Total ${fmt(this.data.TotalOrderAmount)} | Disposisi sebelumnya ${fmt(this.data.DispositionAmountCreated)} | Sudah dibayar via NI ${fmt(this.data.NIPaidAmount)} | Sisa maks ${fmt(this.data.DpRemainingAmount)}`;
     }
 
     get removeDetails() {

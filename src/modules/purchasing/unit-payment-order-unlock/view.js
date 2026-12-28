@@ -2,16 +2,19 @@ import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
 import { Service, AzureService } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { UnlockReasonModal } from '../../../utils/unlock-reason-modal/unlock-reason-modal';
 
 
-@inject(Router, Service, AzureService)
+@inject(Router, Service, AzureService, Dialog)
 export class View {
     hasCancel = true;isUnlock = true;
 
-    constructor(router, service, azureService) {
+    constructor(router, service, azureService, dialog) {
         this.router = router;
         this.service = service;
         this.azureService = azureService;
+        this.dialog = dialog;
     }
 
     async activate(params) {
@@ -67,8 +70,19 @@ export class View {
     }
 
     unlock(event) {
-        this.service.unlock(this.data.Id).then(result => {
-            this.cancel();
+        this.dialog.show(UnlockReasonModal, {
+            documentType: 'SPB',
+            documentNo: this.data.no || this.data.UPONo || '-'
+        }).then(response => {
+            if (!response.wasCancelled && response.output) {
+                this.service.unlock(this.data.Id || this.data._id, response.output)
+                    .then(() => {
+                        this.cancel();
+                    })
+                    .catch(e => {
+                        alert((e && e.message) ? e.message : 'Gagal membuka kunci SPB.');
+                    });
+            }
         });
     }
 }

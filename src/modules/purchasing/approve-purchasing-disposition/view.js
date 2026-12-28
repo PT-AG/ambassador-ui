@@ -4,6 +4,7 @@ import { Service } from './service';
 import { Dialog } from "../../../au-components/dialog/dialog";
 import { RejectReason } from "./dialog-template/reject-reason";
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 
 const stages = {
     staff: { label: "Staff", done: d => d.IsApprovedStaff, ready: d => true },
@@ -20,6 +21,7 @@ export class View {
     hasCancel = true;
     hasApprove = false;
     hasReject = false;
+    hasActivityLog = true;
 
     constructor(router, service, dialog) {
         this.router = router;
@@ -83,5 +85,13 @@ export class View {
                         });
                 }
             });
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "DISPO_SPB",
+            id: this.data.Id,
+            documentNo: this.data.DispositionNo
+        });
     }
 }

@@ -150,6 +150,9 @@ export class Create {
 
     this.isVerification = this.activeRole.key == "VERIFICATION";
     this.isRetur = this.activeRole.key == "RETUR";
+    this.dispositionNoteFilter = {
+      Position: this.activeRole ? this.activeRole.positionAutocomplete : 4,
+    };
   }
 
   initPermission() {

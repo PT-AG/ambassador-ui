@@ -52,9 +52,9 @@ export class Service extends RestService {
         })
     }
 
-    unlock(id) {
+    unlock(id, remark) {
         var endpoint = `${serviceUri}/unlock/${id}`;
-        return super.post(endpoint, null);
+        return super.post(endpoint, { remark: remark });
     }
 }
 

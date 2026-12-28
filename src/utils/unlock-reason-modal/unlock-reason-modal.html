@@ -1,0 +1,49 @@
+<template>
+  <ai-dialog style="width: 560px; max-width: 95vw;">
+    <ai-dialog-header>
+      <h4 class="modal-title" style="margin: 0; font-weight: 600;">
+        Buka Kunci ${documentLabel}
+      </h4>
+    </ai-dialog-header>
+
+    <ai-dialog-body>
+      <div style="margin-bottom: 12px;">
+        Nomor Dokumen: <strong>${documentNo}</strong>
+      </div>
+
+      <div class="alert alert-info" style="font-size: 12.5px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.5;">
+        <div style="margin-bottom: 4px;">
+          <strong><i class="fa fa-info-circle"></i> Contoh format penulisan:</strong>
+        </div>
+        <div style="font-style: italic; margin-bottom: 4px;">
+          "${exampleText}"
+        </div>
+        <button type="button" class="btn btn-xs btn-link" style="padding: 4px 0 0 0;" click.delegate="applyExample()">
+          <i class="fa fa-clipboard"></i> Gunakan template format
+        </button>
+      </div>
+
+      <div class="form-group ${errorMessage ? 'has-error' : ''}" style="margin-bottom: 6px;">
+        <label class="control-label" style="font-weight: 600;">
+          Alasan Buka Kunci <span class="text-danger">*</span>
+        </label>
+        <textarea
+          class="form-control"
+          rows="4"
+          maxlength="500"
+          value.bind="reason"
+          placeholder="Tuliskan siapa yang meminta buka kunci dan alasan pembukaan kunci dokumen..."
+          style="resize: vertical;"></textarea>
+        <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px;">
+          <span class="text-danger">${errorMessage}</span>
+          <span class="text-muted">${charCount}/500</span>
+        </div>
+      </div>
+    </ai-dialog-body>
+
+    <ai-dialog-footer>
+      <button type="button" class="btn btn-default" click.trigger="controller.cancel()">Batal</button>
+      <button type="button" class="btn btn-warning" click.trigger="submit()">Buka Kunci</button>
+    </ai-dialog-footer>
+  </ai-dialog>
+</template>

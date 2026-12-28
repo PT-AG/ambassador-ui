@@ -1,0 +1,19 @@
+<template>
+    <h1 class="page-header">Cutting Assembly Order Integration</h1>
+
+    <form class="form-horizontal" submit.delegate="downloadExcel()">
+        <au-datepicker label="Tanggal Awal" value.bind="dateFrom"></au-datepicker>
+        <au-datepicker label="Tanggal Akhir" value.bind="dateTo" error.one-way="dateRangeError"></au-datepicker>
+        <au-textbox label="No. RO" value.bind="roNo" placeholder="Masukkan No. RO"></au-textbox>
+
+        <div class="form-group">
+            <div class="col-sm-offset-3 col-sm-9">
+                <p class="help-block">Isi tanggal awal, tanggal akhir, dan No. RO untuk mengunduh Excel.</p>
+                <button type="submit" class="btn btn-primary" disabled.bind="!hasFilters || dateRangeError || isDownloading">
+                    Download Excel
+                </button>
+                <p class="text-danger" role="alert" if.bind="downloadError">${downloadError}</p>
+            </div>
+        </div>
+    </form>
+</template>

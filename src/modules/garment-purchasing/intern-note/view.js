@@ -2,19 +2,23 @@ import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
 import { Service } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 
 
-@inject(Router, Service)
+@inject(Router, Service, Dialog)
 export class View {
     
-    constructor(router, service) {
+    constructor(router, service, dialog) {
         this.router = router;
         this.service = service;
+        this.dialog = dialog;
         this.hasCancel = true;
         this.hasEdit = true;
         this.hasDelete = true;
         this.hasRebudget = false;
         this.hasCreateDisposition = false;
+        this.hasActivityLog = true;
         this.budgetStatusNotice = "";
     }
 
@@ -48,8 +52,15 @@ export class View {
         const hasPaymentVoucher = Boolean(this.data.DPPVATIsPaid || this.data.dppVATIsPaid)
             || Boolean(this.data.IsPphPaid || this.data.isPphPaid)
             || Boolean(this.data.IsCreatedVB || this.data.isCreatedVB);
+        const isDpDualPathTerm = (pt) => {
+            const norm = String(pt || "").trim().toUpperCase().replace(/\s+/g, "");
+            return norm === "DP+DP" || norm === "DP+BP" || norm === "DP(DOWNPAYMENT)+BP(BALANCEPAYMENT)";
+        };
         const isTTAfter = (this.data.items || []).some(it =>
-            (it.details || []).some(d => d.deliveryOrder && String(d.deliveryOrder.paymentType || "").toUpperCase() === "T/T AFTER")
+            (it.details || []).some(d => d.deliveryOrder && (
+                String(d.deliveryOrder.paymentType || "").toUpperCase() === "T/T AFTER" ||
+                isDpDualPathTerm(d.deliveryOrder.paymentType)
+            ))
         );
 
         const isRejectedByBudget = !this.data.IsApprovedBudget1
@@ -104,5 +115,13 @@ export class View {
                 window.location.href = '#/garment-purchasing-disposition/create';
             }
         }
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "NI",
+            id: this.data.Id,
+            documentNo: this.data.inNo
+        });
     }
 }

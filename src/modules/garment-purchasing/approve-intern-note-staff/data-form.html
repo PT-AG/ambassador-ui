@@ -3,6 +3,7 @@
         <div slot="actions" class="btn-group">
             <button class="btn btn-default" click.delegate="context.cancel($event)" if.one-way="context.hasCancel">Kembali</button>
             <button class="btn btn-primary" click.delegate="context.approve($event)" if.one-way="context.hasApprove">Approve</button>
+            <button type="button" class="btn btn-info" click.delegate="context.showActivityLog()" if.one-way="context.hasActivityLog"><i class="fa fa-history"></i> Log Aktivitas</button>
             <button class="btn btn-danger" click.delegate="context.reject($event)" if.one-way="context.hasReject">Reject</button>
         </div>
 

@@ -358,20 +358,6 @@ module.exports = [
         }
     },
     {
-        route: 'unit-payment-order/unlock',
-        name: 'unit-payment-order-unlock',
-        moduleId: './modules/purchasing/unit-payment-order-unlock/index',
-        nav: true,
-        title: 'Buka Kunci Surat Perintah Bayar',
-        auth: true,
-        settings: {
-            group: "purchasing",
-            subGroup: "transaksi",
-            permission: { "E8": 1},
-            iconClass: 'fa fa-dashboard'
-        }
-    },
-    {
         route: 'unit-payment-order/revision',
         name: 'unit-payment-order-revision',
         moduleId: './modules/purchasing/unit-payment-order-revision/index',

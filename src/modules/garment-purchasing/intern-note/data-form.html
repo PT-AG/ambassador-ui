@@ -7,6 +7,7 @@
             <button class="btn btn-danger" click.delegate="context.delete($event)" if.one-way="context.hasDelete">Hapus</button>
             <button class="btn btn-primary" click.delegate="context.rebudget($event)" if.one-way="context.hasRebudget">Ajukan Budget Bulan Depan</button>
             <button class="btn btn-warning" click.delegate="context.createDisposition($event)" if.one-way="context.hasCreateDisposition">Buat Disposisi</button>
+            <button type="button" class="btn btn-info" click.delegate="context.showActivityLog()" if.one-way="context.hasActivityLog"><i class="fa fa-history"></i> Log Aktivitas</button>
         </div>
 
         <div class="alert alert-warning" if.bind="context.budgetStatusNotice" style="margin-bottom: 12px;">

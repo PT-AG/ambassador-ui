@@ -2,9 +2,11 @@ import { inject } from 'aurelia-framework';
 import { Service } from "./service";
 import { Router } from 'aurelia-router';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 var moment = require("moment");
 
-@inject(Router, Service)
+@inject(Router, Service, Dialog)
 export class List {
 
     columns = [
@@ -37,7 +39,7 @@ export class List {
         }
     ];
     
-    context = ["Rincian", "Cetak PDF"];
+    context = ["Rincian", "Cetak PDF", "Log Aktivitas"];
 
     loader = (info) => {
         var order = {};
@@ -50,6 +52,14 @@ export class List {
             keyword: info.search,
             order: order
         };
+
+        this.saveState({
+            pageNumber: arg.page,
+            pageSize: arg.size,
+            searchText: info.search || "",
+            sortName: info.sort || "",
+            sortOrder: info.order || "asc"
+        });
 
         return this.service.search(arg)
             .then(result => {
@@ -73,12 +83,50 @@ export class List {
             });
     }
 
-    constructor(router, service) {
+    constructor(router, service, dialog) {
         this.service = service;
         this.router = router;
+        this.dialog = dialog;
+        this._stateKey = "garment-intern-note-all-list-state";
+        this._keepStateOnLeave = false;
+        const saved = this.loadSavedState();
+        this.tableOptions = {
+            pageSize: saved.pageSize || 25,
+            pageNumber: saved.pageNumber || 1,
+            searchText: saved.searchText || ""
+        };
+        if (saved.sortName) {
+            this.tableOptions.sortName = saved.sortName;
+            this.tableOptions.sortOrder = saved.sortOrder || "asc";
+        }
+    }
+
+    loadSavedState() {
+        try {
+            const raw = sessionStorage.getItem(this._stateKey);
+            return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    saveState(state) {
+        try {
+            sessionStorage.setItem(this._stateKey, JSON.stringify(state));
+        } catch (e) { }
+    }
+
+    deactivate() {
+        if (!this._keepStateOnLeave) {
+            try {
+                sessionStorage.removeItem(this._stateKey);
+            } catch (e) { }
+        }
+        this._keepStateOnLeave = false;
     }
 
     create() {
+        this._keepStateOnLeave = true;
         this.router.navigateToRoute('create');
     }
 
@@ -87,12 +135,20 @@ export class List {
         var data = arg.data;
         switch (arg.name) {
             case "Rincian":
+                this._keepStateOnLeave = true;
                 const encoded = Base64Helper.encode(data.Id);
                 this.router.navigateToRoute('view', { id: encoded });
                 //this.router.navigateToRoute('view', { id: data.Id });
                 break;
             case "Cetak PDF":
                 this.service.getPdfById(data.Id);
+                break;
+            case "Log Aktivitas":
+                this.dialog.show(DocumentActivityLogModal, {
+                    documentType: "NI",
+                    id: data.Id,
+                    documentNo: data.inNo
+                });
                 break;
         }
     }

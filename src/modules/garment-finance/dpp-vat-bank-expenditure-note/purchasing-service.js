@@ -14,4 +14,10 @@ export class PurchasingService extends RestService {
         let endpoint = `${serviceUri}?supplierId=${info.supplierId}&currencyCode=${info.currencyCode}`;
         return super.get(endpoint);
     }
+
+    getDpPaymentSummary(internalNoteIds) {
+        const ids = (internalNoteIds || []).filter(Boolean).join(',');
+        if (!ids) return Promise.resolve([]);
+        return super.get(`garment-intern-notes/dp-payment-summary?internalNoteIds=${encodeURIComponent(ids)}`);
+    }
 }

@@ -1,3 +1,6 @@
+import { computedFrom } from 'aurelia-framework';
+import numeral from 'numeral';
+
 export class Item {
 
     activate(context) {
@@ -94,6 +97,38 @@ export class Item {
 
         this.updateOutstanding();
         return (this.data && this.data.OutstandingAmount) || 0;
+    }
+
+    @computedFrom('readOnly', 'data.IsDpDualPath', 'data.DpRemainingAmount')
+    get isDpDualPathReadOnly() {
+        return Boolean(
+            this.readOnly &&
+            this.data &&
+            this.data.IsDpDualPath &&
+            this.data.DpRemainingAmount !== null &&
+            this.data.DpRemainingAmount !== undefined
+        );
+    }
+
+    @computedFrom('data.DpRemainingAmount', 'data.OutstandingAmount')
+    get combinedOutstanding() {
+        return (this.data && this.data.DpRemainingAmount !== null && this.data.DpRemainingAmount !== undefined)
+            ? Number(this.data.DpRemainingAmount) || 0
+            : (Number(this.data && this.data.OutstandingAmount) || 0);
+    }
+
+    @computedFrom('readOnly', 'data.IsDpDualPath', 'data.DpRemainingAmount', 'data.OutstandingAmount')
+    get showVoucherOutstandingNote() {
+        if (!this.isDpDualPathReadOnly) return false;
+        const raw = Number(this.data && this.data.OutstandingAmount) || 0;
+        const combined = this.combinedOutstanding;
+        return Math.abs(raw - combined) > 0.01;
+    }
+
+    @computedFrom('data.OutstandingAmount')
+    get voucherOutstandingFormatted() {
+        const raw = Number(this.data && this.data.OutstandingAmount) || 0;
+        return numeral(raw).format('0,000.00');
     }
 
     toggle() {

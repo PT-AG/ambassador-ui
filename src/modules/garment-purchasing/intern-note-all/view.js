@@ -2,17 +2,21 @@ import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
 import { Service } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 
 
-@inject(Router, Service)
+@inject(Router, Service, Dialog)
 export class View {
     
-    constructor(router, service) {
+    constructor(router, service, dialog) {
         this.router = router;
         this.service = service;
+        this.dialog = dialog;
         this.hasCancel = true;
         this.hasDelete = true;
         this.isUnlock = false;
+        this.hasActivityLog = true;
     }
 
     async activate(params) {
@@ -57,6 +61,14 @@ export class View {
     delete(event) {
         this.service.delete(this.data).then(result => {
             this.cancel();
+        });
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "NI",
+            id: this.data.Id,
+            documentNo: this.data.inNo
         });
     }
 }

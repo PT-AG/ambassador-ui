@@ -10,6 +10,7 @@
             <button class="btn btn-danger"  click.delegate="context.reject($event)"     if.one-way="context.hasReject">Reject</button>
             <button class="btn btn-success" click.delegate="context.save($event)"       if.one-way="context.hasSave">Simpan</button>
             <button class="btn btn-danger"  click.delegate="context.delete($event)"     if.one-way="context.hasDelete">Hapus</button>
+            <button type="button" class="btn btn-info" click.delegate="context.showActivityLog()" if.one-way="context.hasActivityLog"><i class="fa fa-history"></i> Log Aktivitas</button>
         </div>
 
         <div class="alert alert-danger" if.bind="data.ReasonRejected">

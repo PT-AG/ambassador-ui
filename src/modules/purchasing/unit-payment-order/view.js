@@ -2,8 +2,10 @@ import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
 import { Service, AzureService } from './service';
 import { Base64Helper } from '../../../utils/base-64-coded-helper';
+import { Dialog } from '../../../au-components/dialog/dialog';
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 
-@inject(Router, Service, AzureService)
+@inject(Router, Service, AzureService, Dialog)
 export class View {
     hasCancel = true;
     hasEdit = true;
@@ -11,12 +13,14 @@ export class View {
     hasCreate = false;
     hasCreateDisposition = false;
     hasRebudget = false;
+    hasActivityLog = true;
     budgetStatusNotice = "";
 
-    constructor(router, service, azureService) {
+    constructor(router, service, azureService, dialog) {
         this.router = router;
         this.service = service;
         this.azureService = azureService;
+        this.dialog = dialog;
     }
 
     async activate(params) {
@@ -156,5 +160,13 @@ export class View {
             .then(result => {
                 this.cancel();
             });
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "SPB",
+            id: this.data._id,
+            documentNo: this.data.no
+        });
     }
 }

@@ -41,10 +41,17 @@ export class PurchasingDispositionDetail {
 }
 
   paidChanged(e) {
-    this.data.QTYPaid=parseFloat(e.srcElement.value)/this.data.PricePerQTY;
-    this.data.PaidPrice=parseFloat(e.srcElement.value);
+    const raw = String((e && e.srcElement ? e.srcElement.value : this.data.PaidPrice) || "0").replace(/,/g, "");
+    const paid = parseFloat(raw) || 0;
+    const price = parseFloat(this.data.PricePerQTY) || 0;
+    const qtyPaid = price > 0 ? Math.round((paid / price) * 10000) / 10000 : 0;
+    this.data.PaidPrice = paid;
+    this.data.QTYPaid = qtyPaid;
+    const niPaidQty = Number(this.data.NIPaidQty || 0);
     // this.data.QTYRemains = this.data.QTYRemains - this.data.QTYPaid;
-    this.data.QTYRemains = this.data.QTYOrder - this.data.DispositionQuantityCreated - this.data.QTYPaid;
+    const rawRemains = this.data.QTYOrder - this.data.DispositionQuantityCreated - niPaidQty - this.data.QTYPaid;
+    const roundedRemains = Math.round(rawRemains * 100) / 100;
+    this.data.QTYRemains = Math.abs(roundedRemains) < 0.0001 ? 0 : roundedRemains;
     
     // this.data.DppValue = this.data.PaidPrice;
     this.calculatedOver();
@@ -54,10 +61,15 @@ export class PurchasingDispositionDetail {
     // console.log("detail change",)
     // console.log("paidQTYChanged",e.srcElement.value);
     // console.log("detailPricePerDeal",this.data.PricePerQTY);
-    this.data.PaidPrice=parseFloat(e.srcElement.value)*this.data.PricePerQTY;
-    this.data.QTYPaid = parseFloat(e.srcElement.value);
+    const raw = String((e && e.srcElement ? e.srcElement.value : this.data.QTYPaid) || "0").replace(/,/g, "");
+    const qtyPaid = parseFloat(raw) || 0;
+    this.data.PaidPrice = Math.round((qtyPaid * this.data.PricePerQTY) * 100) / 100;
+    this.data.QTYPaid = qtyPaid;
+    const niPaidQty = Number(this.data.NIPaidQty || 0);
     // this.data.QTYRemains = this.data.QTYRemains - this.data.QTYPaid;
-    this.data.QTYRemains = this.data.QTYOrder - this.data.DispositionQuantityCreated - this.data.QTYPaid;    
+    const rawRemains = this.data.QTYOrder - this.data.DispositionQuantityCreated - niPaidQty - this.data.QTYPaid;
+    const roundedRemains = Math.round(rawRemains * 100) / 100;
+    this.data.QTYRemains = Math.abs(roundedRemains) < 0.0001 ? 0 : roundedRemains;
     // this.data.DppValue = this.data.PaidPrice;
     this.calculatedOver();
   }

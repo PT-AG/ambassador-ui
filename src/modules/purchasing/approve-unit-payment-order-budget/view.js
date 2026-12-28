@@ -2,6 +2,7 @@ import { inject, Lazy } from 'aurelia-framework';
 import { Router } from 'aurelia-router';
 import { Service } from './service';
 import { Dialog } from "../../../au-components/dialog/dialog";
+import { DocumentActivityLogModal } from '../../../utils/document-activity-log-modal/document-activity-log-modal';
 import { RejectReason } from "./dialog-template/reject-reason";
 
 @inject(Router, Service,Dialog)
@@ -14,6 +15,7 @@ export class View {
         this.router = router;
         this.service = service;
         this.dialog = dialog;
+        this.hasActivityLog = true;
     }
 
     async activate(params) {
@@ -106,6 +108,14 @@ export class View {
                 this.error = e;
             });
         }
+        });
+    }
+
+    showActivityLog() {
+        this.dialog.show(DocumentActivityLogModal, {
+            documentType: "SPB",
+            id: this.data._id || this.data.Id,
+            documentNo: this.data.UPONo || this.data.no
         });
     }
 }
