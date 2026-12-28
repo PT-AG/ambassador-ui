@@ -6,7 +6,7 @@ const serviceUri = 'item-journals/download';
 export class Service extends RestService {
 
     constructor(http, aggregator, config, endpoint) {
-        super(http, aggregator, config, "garment-purchasing");
+        super(http, aggregator, config, "purchasing-azure");
     }
 
     generateExcel(info) {
@@ -22,6 +22,7 @@ export class Service extends RestService {
         }
         if (query !== '')
             endpoint = `${serviceUri}?${query}`;
+
         return super.getXls(endpoint);
     }
 }
