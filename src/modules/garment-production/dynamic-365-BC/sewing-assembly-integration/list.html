@@ -1,10 +1,10 @@
 <template>
-    <h1 class="page-header">Cutting Assembly Order Integration</h1>
+    <h1 class="page-header">Sewing Assembly Order Integration</h1>
 
     <form class="form-horizontal" submit.delegate="downloadExcel()">
-        <au-datepicker label="Tanggal Awal" value.bind="dateFrom"></au-datepicker>
-        <au-datepicker label="Tanggal Akhir" value.bind="dateTo" error.one-way="dateRangeError"></au-datepicker>
-        <au-textbox label="No. RO" value.bind="roNo" placeholder="Masukkan No. RO"></au-textbox>
+        <au-datepicker label="Tanggal Awal" value.bind="dateFrom" options.bind="controlOptions"></au-datepicker>
+        <au-datepicker label="Tanggal Akhir" value.bind="dateTo" error.one-way="dateRangeError" options.bind="controlOptions"></au-datepicker>
+        <au-textbox label="No. RO" value.bind="roNo" placeholder="Masukkan No. RO" options.bind="controlOptions"></au-textbox>
 
         <div class="form-group">
             <div class="col-sm-offset-3 col-sm-9">
