@@ -13,6 +13,15 @@ export class List {
         this.downloadError = '';
     }
 
+    controlOptions = {
+        label: {
+            length: 4
+        },
+        control: {
+            length: 3
+        }
+    }
+
     @computedFrom('dateFrom', 'dateTo', 'roNo')
     get hasFilters() {
         return !!((this.dateFrom && moment(this.dateFrom).isValid()

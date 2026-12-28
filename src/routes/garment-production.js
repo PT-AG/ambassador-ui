@@ -1283,15 +1283,29 @@ module.exports = [
     {
       route: "garment-production/cutting-assembly-integration",
       name: "garment-production/cutting-assembly-integration",
-      moduleId: "modules/garment-production/cutting-assembly-integration/index",
+      moduleId: "modules/garment-production/dynamic-365-BC/cutting-assembly-integration/index",
       nav: true,
       title: "Cutting Assembly Order Integration",
       auth: true,
       settings: {
-          group: "g-production",
-          subGroup: "Dynamics 365 Integration",
-          permission: { "O73": 1 },
-          iconClass: "fa fa-dashboard"
-      }
-  },
+            group: "g-production",
+            subGroup: "Dynamics 365 Integration",
+            permission: { "O73": 1 },
+            iconClass: "fa fa-dashboard"
+        }
+    },
+    {
+      route: "garment-production/sewing-assembly-integration",
+      name: "garment-production/sewing-assembly-integration",
+      moduleId: "modules/garment-production/dynamic-365-BC/sewing-assembly-integration/index",
+      nav: true,
+      title: "Sewing Assembly Order Integration",
+      auth: true,
+      settings: {
+            group: "g-production",
+            subGroup: "Dynamics 365 Integration",
+            permission: { "O73": 1 },
+            iconClass: "fa fa-dashboard"
+        }
+    },
 ];
