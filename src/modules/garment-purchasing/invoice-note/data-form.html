@@ -94,17 +94,12 @@
             options.bind="controlOptions">
         </au-textbox>
 
-        <div class="row" if.bind="data.lateReason">
-            <div class="col-md-6">
-                <div class="alert alert-warning" style="padding: 5px 10px; margin-bottom: 5px;">
-                    <i class="fa fa-exclamation-circle"></i> <strong>Keterlambatan</strong>
+        <div class="form-group" if.bind="data.lateReason">
+            <label class="col-sm-4 control-label" style="text-align: right;">Alasan Keterlambatan</label>
+            <div class="col-sm-5">
+                <div class="alert alert-warning" style="padding: 8px 12px; margin-bottom: 0;">
+                    <i class="fa fa-exclamation-circle"></i> <strong>Keterlambatan:</strong> ${data.lateReason}
                 </div>
-                <au-multiline
-                    label="Alasan Keterlambatan"
-                    value.bind="data.lateReason"
-                    read-only="true"
-                    options.bind="controlOptions">
-                </au-multiline>
             </div>
         </div>
 
