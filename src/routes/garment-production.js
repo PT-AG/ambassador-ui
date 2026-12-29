@@ -1304,7 +1304,21 @@ module.exports = [
       settings: {
             group: "g-production",
             subGroup: "Dynamics 365 Integration",
-            permission: { "O73": 1 },
+            permission: { "O74": 1 },
+            iconClass: "fa fa-dashboard"
+        }
+    },
+    {
+      route: "garment-production/finishing-assembly-integration",
+      name: "garment-production/finishing-assembly-integration",
+      moduleId: "modules/garment-production/dynamic-365-BC/finishing-assembly-integration/index",
+      nav: true,
+      title: "Finishing Assembly Order Integration",
+      auth: true,
+      settings: {
+            group: "g-production",
+            subGroup: "Dynamics 365 Integration",
+            permission: { "O75": 1 },
             iconClass: "fa fa-dashboard"
         }
     },
