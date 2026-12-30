@@ -11,6 +11,8 @@ export class DataForm {
     ProductTypes = ['FABRIC', 'NON FABRIC'];
     ItemTypesD365 = ['ITEMS', 'NON INVENTORY'];
 
+    StorageCodes = ['', 'GDG-ACCCUT', 'GDG-ACCSEW', 'GDG-ACCFIN'];
+
     formOptions = {
         cancelText: "Kembali",
         saveText: "Simpan",
