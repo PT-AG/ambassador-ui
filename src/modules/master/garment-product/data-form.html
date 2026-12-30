@@ -119,6 +119,14 @@
             read-only.bind="readOnly"
           ></au-multiline>
 
+          <au-dropdown
+            label="D365 Storage Code"
+            value.bind="data.BCStorage"
+            error.bind="error.BCStorage"
+            read-only.bind="readOnly"
+            items.bind="StorageCodes"
+          ></au-dropdown>  
+
           <template replaceable part="actions"></template>
 
         </au-input-form>
