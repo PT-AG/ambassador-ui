@@ -1322,4 +1322,18 @@ module.exports = [
             iconClass: "fa fa-dashboard"
         }
     },
+    {
+      route: "garment-production/item-journal-shipment",
+      name: "garment-production/item-journal-shipment",
+      moduleId: "modules/garment-production/dynamic-365-BC/item-journal-shipment/index",
+      nav: true,
+      title: "Item Journal Shipment Integration",
+      auth: true,
+      settings: {
+            group: "g-production",
+            subGroup: "Dynamics 365 Integration",
+            permission: { "O75": 1 },
+            iconClass: "fa fa-dashboard"
+        }
+    },
 ];
